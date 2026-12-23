@@ -57,14 +57,20 @@ function readPublic(text) {
 
 export const hash = (data) => c.createHash('sha3-512').update(data).digest('hex');
 
+// SP 800-56C: key material is destroyed as soon as it has been used. (JavaScript text cannot be.)
+const wipe = (...bufs) => { for (const b of bufs) b.fill(0); };
+
+// seal and open use a key once and then destroy it.
 function seal(key, plain, aad) {
   const nonce = c.randomBytes(NONCE), g = c.createCipheriv('aes-256-gcm', key, nonce, { authTagLength: TAG });
   g.setAAD(aad);
+  wipe(key);
   return Buffer.concat([nonce, g.update(plain), g.final(), g.getAuthTag()]);
 }
 function open(key, box, aad) {
   const g = c.createDecipheriv('aes-256-gcm', key, box.subarray(0, NONCE), { authTagLength: TAG });
   g.setAAD(aad);
+  wipe(key);
   g.setAuthTag(box.subarray(-TAG));
   return Buffer.concat([g.update(box.subarray(NONCE, -TAG)), g.final()]);
 }
@@ -72,7 +78,8 @@ function open(key, box, aad) {
 // The key depends on both shared secrets, both ciphertexts and the recipient's identity.
 function messageKey(ssKem, ssX, header, recipient) {
   const info = Buffer.concat([Buffer.from('fidel-encrypt-v1\0'), c.createHash('sha3-512').update(pack([header, Buffer.from(recipient)])).digest()]);
-  return Buffer.from(c.hkdfSync('sha384', Buffer.concat([ssKem, ssX]), Buffer.alloc(0), info, 32));
+  const secret = Buffer.concat([ssKem, ssX]);
+  try { return Buffer.from(c.hkdfSync('sha384', secret, Buffer.alloc(0), info, 32)); } finally { wipe(secret, ssKem, ssX); }
 }
 export function encrypt(plain, recipient) {
   const [xPub, kemPub] = readPublic(recipient);
@@ -119,7 +126,9 @@ const stretch = (password, salt) => {
 };
 export function lock(plain, password, kind = 'data') {
   const salt = c.randomBytes(SALT);
-  return encode(KINDS[kind], Buffer.concat([salt, seal(stretch(password, salt), plain, label(kind))]));
+  const box = seal(stretch(password, salt), plain, label(kind));
+  if (kind !== 'data') wipe(plain); // an exported private key
+  return encode(KINDS[kind], Buffer.concat([salt, box]));
 }
 export function unlock(text, password, kind = 'data') {
   // Key and certificate files made before the labels were separated still open.

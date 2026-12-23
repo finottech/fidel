@@ -204,7 +204,7 @@ Each is paired with a classic algorithm, so an attacker has to break both.
 3. **Done:** web server and client that only accept post-quantum TLS
 4. **Done:** compiler, with time and memory limits
 5. **Done:** editor extension, formatter, mistake checker, signed packages, debugger
-6. Next: an independent security audit, then version 1.0. **Done:** self-review, fixes, and the guide for the auditor
+6. Next: an independent security audit, then version 1.0. **Done:** self-review, checks against published standards, fixes, and the guide for the auditor
 
 ## Every word
 

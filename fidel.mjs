@@ -9,7 +9,7 @@ import { detect, translate } from './src/lexer.mjs';
 import { NEEDS, Project, create, fingerprint, isPackageName, pack } from './src/packages.mjs';
 import { load, manifest } from './src/loader.mjs';
 import { Interpreter, readLine, readSecret, watchdog, writeOut } from './src/interpreter.mjs';
-import { FidelError } from './src/languages.mjs';
+import { FidelError, plain } from './src/languages.mjs';
 import { Debugger } from './src/debugger.mjs';
 import { TerminalUI } from './src/debug-terminal.mjs';
 import { EditorUI } from './src/debug-editor.mjs';
@@ -57,7 +57,7 @@ const HELP = `ፊደል · Fidel: code in Amharic or English, with post-quantum 
 const RUN = ['run', 'አሂድ'], COMMANDS = [...RUN, 'repl', 'ሞክር', 'translate', 'ተርጉም', 'debug', 'ፈትሽ', 'check', 'መርምር', 'format', 'አስተካክል', 'new', 'አዲስ', 'pack', 'አሽግ', 'add', 'ጨምር', 'remove', 'አስወግድ', 'packages', 'ጥቅሎች', 'fingerprint', 'keygen', 'cert', 'sign', 'help', '--help'];
 const opts = {}, args = [];
 let lang = 'en';
-const quit = (msg) => { console.error(msg); process.exit(1); };
+const quit = (msg) => { console.error(plain(String(msg))); process.exit(1); };
 
 try {
   const argv = process.argv.slice(2);
@@ -243,10 +243,17 @@ function checkTrust(file, program) {
   if (!pqc.verify(manifest(program), sig, fs.readFileSync(opts.trust, 'utf8').trim(), 'program')) throw new FidelError('signature');
 }
 
+// NIST SP 800-63B-4: at least 15 characters when a password is the only protection, any characters
+// allowed, no rules about capitals or symbols, and well-known passwords refused.
+function weakPassword(pw) {
+  const all = [...pw], letters = pw.toLowerCase().replace(/[^\p{L}]/gu, '');
+  return all.length < 15 || new Set(all).size < 6 || /^(.{1,20})\1+.{0,3}$/su.test(pw)
+    || /^(password|passphrase|qwerty(uiop)?(asdfghjkl)?(zxcvbnm)?|abcdefghijklmnopqrstuvwxyz|letmein|iloveyou|administrator|welcome|fidel|ፊደል|የይለፍቃል)+$/u.test(letters) || '0123456789012345678901234567890'.includes(pw);
+}
 function newPassword(files) {
   for (const f of files) if (fs.existsSync(f)) quit(`${f} already exists; not overwriting it`);
   const pw = password('New password for this key: ');
-  if (pw.length < 12) quit('Please use at least 12 characters.');
+  if (weakPassword(pw)) quit(say('Please use at least 15 characters, and not a repeated or very common one. Four or more random words work well.', 'እባክዎ ቢያንስ 15 ፊደላት ይጠቀሙ፤ ተደጋጋሚ ወይም በጣም የተለመደ አይሁን። አራት ወይም ከዚያ በላይ የዘፈቀደ ቃላት ጥሩ ናቸው።'));
   if (process.env.FIDEL_PASSWORD === undefined && password('Repeat password: ') !== pw) quit('The passwords do not match.');
   return pw;
 }

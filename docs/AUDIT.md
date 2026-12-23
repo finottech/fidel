@@ -1,6 +1,6 @@
 # Guide for the security auditor
 
-Fidel is a small programming language, in Amharic and English, with built-in post-quantum cryptography. It is about 2,700 lines of JavaScript with **no third-party packages**. It relies on Node.js (24.7 or newer) and the OpenSSL inside it (3.5 or newer).
+Fidel is a small programming language, in Amharic and English, with built-in post-quantum cryptography. It is about 2,800 lines of JavaScript with **no third-party packages**. It relies on Node.js (24.7 or newer) and the OpenSSL inside it (3.5 or newer).
 
 The code, its tests and this guide were written by an AI model, Claude, for the repository owner. The self-review described below was made by the same author, so it is **not** independent evidence.
 
@@ -106,27 +106,66 @@ Each has a test in `test/audit.test.mjs`.
 | Many visitors could send large bodies at once | A server could run out of memory | 64 MB total limit and an idle timeout |
 | `random` failed at the largest exact numbers | An internal error | Clean error |
 
+The second round, against the published standards below, found these. The tests are in `test/standards.test.mjs` and `test/debug.test.mjs`.
+
+| Problem | Effect | Fix |
+|---|---|---|
+| Error messages contained raw control codes (CWE-150, CWE-117) | A website visitor could rewrite the server owner's terminal or fake log lines | Shown as `\u001b`; an error is always one line |
+| Key passwords could have 12 characters | Below NIST SP 800-63B-4 | At least 15; repeated and very common ones refused |
+| `TRACE` requests and control characters in paths were accepted | Against OWASP ASVS advice | Refused |
+| Some protective web headers were missing | Pages could be stored or misused by other sites | Added, including HSTS |
+| Key material stayed in memory after use | Easier to steal from a memory dump | Buffers overwritten after use |
+| Certificates accepted invalid host names | A certificate that some clients refuse | RFC 1123 rules |
+| Damaged or early editor messages | The debugger crashed, or kept running after the editor closed | Handled |
+
+## Standards checked
+
+This is a self-check, **not a certification**.
+
+| Standard | What was checked | Result |
+|---|---|---|
+| FIPS 203, FIPS 204 | Keys, encryption and signatures compared both ways with Apple CryptoKit, a separate implementation | Agree |
+| FIPS 203 7.2, RFC 7748 6.2, RFC 8032 5.2.7 | Invalid keys and altered signatures | Refused |
+| FIPS 202, RFC 7748, RFC 8032, RFC 9106, GCM test case 14 | Published example values | Match |
+| SP 800-38D | Every AES-GCM key is used once, with a random 96-bit nonce and full 128-bit tag | Meets |
+| SP 800-56C | ML-KEM secret first, context bound into the key, intermediate secrets destroyed | Follows; please confirm |
+| RFC 9106 | Argon2id with the second recommended setting (64 MB, 3 passes, 4 lanes) | Meets |
+| SP 800-63B-4 | Length, blocklist, no composition rules, Unicode accepted | Mostly: the blocklist is very small, and Unicode is not normalized |
+| RFC 8446, RFC 9325 | Older versions, classic-only groups and weaker ciphers | Refused |
+| RFC 5280, RFC 1123, RFC 9525 | Certificates pass `openssl verify -x509_strict`; expired, early, misused and misnamed ones | Meets; refused |
+| RFC 9112 | 17 malformed or smuggled HTTP requests | Refused |
+| OWASP ASVS 5 | The parts on injection, headers, TLS, cryptography, files and logging | Gaps above fixed. Login and session chapters do not apply |
+| CWE Top 25 | Code read for each class that applies to JavaScript | Gaps above fixed |
+
+**Not met, or not checked:**
+
+- **FIPS 140-3:** this needs a validated cryptographic module and a paid laboratory. X448 and Argon2id are not FIPS-approved.
+- **NIST ACVP and Wycheproof:** these large official test collections have not been run.
+- **NIST SSDF and SLSA:** there are no signed releases, no protected build and no second reviewer.
+- **CNSA 2.0:** the algorithms match for encryption and signatures (ML-KEM-1024, ML-DSA-87, AES-256), but TLS also allows X25519MLKEM768, which browsers use.
+
 ## Known limits, not fixed
 
 - **Memory limits are approximate.** One operation can briefly use several times the limit.
-- **Secrets stay in memory** until JavaScript frees them. They cannot be wiped reliably.
+- **Text secrets stay in memory** until JavaScript frees them. Key buffers are overwritten after use, but text, such as passwords, cannot be.
 - **`==` on text is not constant-time.** Values made with `secret` cannot be compared at all; after `reveal` they are ordinary text.
 - **The first install of a package trusts the key it sees**, unless `--from` gives the author's key. A lost or stolen author key cannot be revoked.
 - **File checks have a small gap:** `O_NOFOLLOW` covers the file itself. Another process that can already write to the allowed folder could swap a *parent folder* for a link at the right moment.
 - **`--allow-net` checks the name, not the address** it leads to.
 - **Certificates** made with `--browser` use P-384 signatures, because browsers do not accept ML-DSA yet. The key exchange is still post-quantum, so recorded traffic stays safe. Public websites have the same limit.
 - **`FIDEL_PASSWORD`** can hold a password for automation. Other programs of the same user may be able to read it.
-- **Programs can print terminal control codes**, as in most languages.
+- **Control codes** printed by a program are made harmless on a terminal, but files and pipes get the exact text.
 - **The web server** has no limit per visitor. Put a proxy in front of it on the public internet.
 
 ## Running the checks
 
 ```sh
-node --test test/          # everything, takes a minute or two
-node test/fuzz.mjs 60      # 60 seconds of random and damaged input
-node test/fuzz.mjs 60 11   # the same, repeatable from seed 11
+node --test test/*.test.mjs   # everything, takes a minute or two
+node test/fuzz.mjs 60         # 60 seconds of random and damaged input
+node test/fuzz.mjs 60 11      # the same, repeatable from seed 11
+node test/fuzz-net.mjs 60     # the parts that listen or write binary formats
 ```
 
-The fuzzer covers the parser, compiler, formatter, translator, most built-ins, packages, ciphertexts and signatures. It allows only clean Fidel errors.
+`fuzz.mjs` covers the parser, compiler, formatter, translator, most built-ins, packages, ciphertexts and signatures. It allows only clean Fidel errors. `fuzz-net.mjs` covers the web server, the web client, the certificate encoder and the debugger protocol.
 
-**Not fuzzed:** the HTTP server and client, the certificate encoder, the debugger protocol, and the built-ins that use files, the network, the keyboard or slow password hashing.
+**Not fuzzed:** the built-ins that use files, the keyboard or slow password hashing.

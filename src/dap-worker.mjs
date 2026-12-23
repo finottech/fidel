@@ -18,7 +18,9 @@ for (;;) {
     const size = Number(/content-length: *(\d+)/i.exec(have.subarray(0, end).toString())?.[1]);
     if (!Number.isSafeInteger(size) || size > 1e7) process.kill(process.pid, 'SIGKILL');
     if (have.length < end + 4 + size) break;
-    const m = JSON.parse(have.subarray(end + 4, end + 4 + size).toString());
+    let m = null;
+    try { m = JSON.parse(have.subarray(end + 4, end + 4 + size).toString()); } catch { /* handled below */ }
+    if (m === null || typeof m !== 'object') process.kill(process.pid, 'SIGKILL'); // not an editor: never stay behind, stuck
     have = have.subarray(end + 4 + size);
     send(m);
     if (m.command === 'disconnect' || m.command === 'terminate') { Atomics.wait(nap, 0, 0, 1000); process.kill(process.pid, 'SIGKILL'); }

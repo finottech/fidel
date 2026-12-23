@@ -25,20 +25,24 @@ const ip = (h) => {
 };
 
 export function selfSigned(host, { browser = false, days = 365 } = {}) {
-  if (!net.isIP(host) && !/^(?=.{1,253}$)[a-z0-9-]+(\.[a-z0-9-]+)*$/i.test(host)) throw new Error('Not a valid host name or IP address: ' + host);
+  // RFC 1123: parts of 1 to 63 letters, digits or -, no - at either end, and not only digits at the end.
+  const good = host.length <= 253 && host.split('.').every((p) => /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/i.test(p)) && !/(^|\.)\d+$/.test(host);
+  if (!net.isIP(host) && !good) throw new Error('Not a valid host name or IP address: ' + host);
   const { privateKey, publicKey } = browser ? c.generateKeyPairSync('ec', { namedCurve: 'P-384' }) : c.generateKeyPairSync('ml-dsa-87');
   const alg = seq(oid(browser ? '1.2.840.10045.4.3.3' : '2.16.840.1.101.3.4.3.19'));
+  const spki = publicKey.export({ format: 'der', type: 'spki' }), keyId = c.createHash('sha256').update(spki).digest().subarray(0, 20); // RFC 7093
   const serial = c.randomBytes(16); serial[0] = (serial[0] & 0x7f) | 0x40;
   const name = seq(der(0x31, seq(oid('2.5.4.3'), der(0x0c, Buffer.from(host.slice(0, 64))))));
   const now = Date.now();
   const tbs = seq(
     der(0xa0, der(2, Buffer.from([2]))), der(2, serial), alg, name,
     seq(time(new Date(now - 3600e3)), time(new Date(now + days * 86400e3))),
-    name, publicKey.export({ format: 'der', type: 'spki' }),
+    name, spki,
     der(0xa3, seq(
       ext('2.5.29.19', true, seq()),                              // not a CA: cannot vouch for other sites
       ext('2.5.29.15', true, bits(Buffer.from([0x80]), 7)),       // digital signatures only
       ext('2.5.29.37', false, seq(oid('1.3.6.1.5.5.7.3.1'))),     // web server only
+      ext('2.5.29.14', false, der(4, keyId)),                     // which key this is
       ext('2.5.29.17', false, seq(net.isIP(host) ? der(0x87, ip(host)) : der(0x82, Buffer.from(host)))),
     )),
   );

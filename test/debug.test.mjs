@@ -150,6 +150,13 @@ test('editor: pause a busy program, stop it, answer questions, see errors', asyn
     (async () => { const e = editor('print(read_file("p0.fidel"))'); await e.begin(); assert.match((await e.event('stopped')).text, /file access is off/); await e.ask('disconnect'); await e.closed; })(),
   ]);
 });
+test('editor: messages in the wrong order or damaged never crash it or leave it running', async () => {
+  const early = editor('print(1)');
+  for (const m of ['configurationDone', 'stackTrace', 'evaluate', 'setBreakpoints', 'next']) assert.equal((await early.ask(m, {})).success, m === 'next', m);
+  assert.equal((await early.ask('launch', { program: early.program })).success, true); assert.equal((await early.ask('launch', { program: early.program })).success, false);
+  await early.ask('disconnect'); await early.closed;
+  await Promise.all(['{"a":', 'null', '5', ''].map(async (m) => { const e = editor('while true { }'); await e.begin(); e.p.stdin.write(`Content-Length: ${m.length}\r\n\r\n${m}`); await e.closed; }));
+});
 test('editor: a web server can be paused while it waits for visitors', async () => {
   const env = { FIDEL_PASSWORD: 'correct horse battery' }, port = 41000 + (process.pid % 9000);
   assert.equal(spawnSync(fidel, ['cert', path.join(dir, 's'), 'localhost'], { env: { ...process.env, ...env } }).status, 0);

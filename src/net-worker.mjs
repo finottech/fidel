@@ -1,6 +1,7 @@
 // Does the network work on its own thread, so Fidel programs can stay simple and sequential.
 import { workerData } from 'node:worker_threads';
 import https from 'node:https';
+import net from 'node:net';
 import tls from 'node:tls';
 import { TLS_POLICY, GROUPS } from './tls-policy.mjs';
 
@@ -16,6 +17,10 @@ const SAFE_HEADERS = {
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
   'referrer-policy': 'no-referrer',
+  'cache-control': 'no-store', // answers may be private
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
 };
 
@@ -34,6 +39,10 @@ let nextId = 0;
 function serve({ host, portNumber, cert, key }) {
   const server = https.createServer({ ...TLS_POLICY, cert, key, maxHeaderSize: 16384, headersTimeout: 10000, requestTimeout: 30000, handshakeTimeout: 10000 }, (req, res) => {
     const plain = (code, close) => { if (!res.headersSent) res.writeHead(code, { 'content-type': 'text/plain', ...(close && { connection: 'close' }) }); res.end(); };
+    if (req.method === 'TRACE') return plain(405, true); // it repeats a visitor's headers back
+    // Tell browsers to use only https here for a year. Not on localhost, where other programs share the name.
+    const name = (req.headers.host ?? '').replace(/:\d+$/, '').toLowerCase();
+    if (!/(^|\.)localhost$/.test(name) && !net.isIP(name.replace(/^\[|\]$/g, ''))) res.setHeader('strict-transport-security', 'max-age=31536000');
     // Browsers label requests made by other websites. Those may read pages, never change things.
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) return plain(403, true);
     let mine = 0; // given back when the answer is finished or the visitor leaves
@@ -44,6 +53,7 @@ function serve({ host, portNumber, cert, key }) {
       const [rawPath, ...q] = req.url.split('?');
       let path;
       try { path = decodeURIComponent(rawPath); } catch { return plain(400); }
+      if (/[\u0000-\u001f\u007f]/.test(path)) return plain(400);
       const id = nextId++;
       waiting.set(id, res);
       res.on('close', () => waiting.delete(id));

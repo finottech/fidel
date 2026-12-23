@@ -194,12 +194,16 @@ const MESSAGES = {
   signature: [() => `REFUSED: this program is not validly signed by the trusted key`, () => `ተከልክሏል፦ ይህ ፕሮግራም በታመነው ቁልፍ በትክክል አልተፈረመም`],
 };
 
+// Control codes can rewrite a terminal or fake a line in a log, so they are shown as \u001b instead of sent.
+const CONTROLS = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g;
+export const plain = (s) => s.replace(CONTROLS, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
 export class FidelError extends Error {
   constructor(code, args = [], line = 0) { super(code); this.code = code; this.args = args; this.line = line; }
   get fatal() { return this.code === 'time' || this.code === 'memory'; }
   text(lang) { return MESSAGES[this.code][lang === 'am' ? 1 : 0](...this.args); }
   format(lang) {
     const where = this.line ? (lang === 'am' ? ` (መስመር ${this.line})` : ` (line ${this.line})`) : '';
-    return `${lang === 'am' ? 'ስህተት' : 'Error'}${where}: ${this.text(lang)}`;
+    return plain(`${lang === 'am' ? 'ስህተት' : 'Error'}${where}: ${this.text(lang)}`).replace(/\n/g, '\\n'); // always one line
   }
 }

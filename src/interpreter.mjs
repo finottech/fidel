@@ -3,8 +3,9 @@ import path from 'node:path';
 import v8 from 'node:v8';
 import vm from 'node:vm';
 import { Worker } from 'node:worker_threads';
+import { isatty } from 'node:tty';
 import { randomInt } from 'node:crypto';
-import { ARITY, FidelError, FIELDS, fieldName, typeName, wordFor } from './languages.mjs';
+import { ARITY, FidelError, FIELDS, fieldName, plain, typeName, wordFor } from './languages.mjs';
 import { toGeez } from './lexer.mjs';
 import * as pqc from './pqc.mjs';
 import { Network } from './network.mjs';
@@ -81,9 +82,10 @@ export function readSecret(prompt) {
   return Buffer.from(bytes).toString();
 }
 
+const terminal = isatty(1);
 // Writes everything before returning, so nothing is lost if the program stops right after.
 export function writeOut(s) {
-  let b = Buffer.from(s);
+  let b = Buffer.from(terminal ? plain(s) : s); // files and pipes get exactly what was printed
   while (b.length) {
     try { b = b.subarray(fs.writeSync(1, b)); }
     catch (e) {
@@ -612,7 +614,7 @@ const BUILTIN = {
   secret: (r, v) => new Secret(text(v)),
   reveal: (r, v) => want(v, 'secret').reveal(),
   save_keys: (r, k, pw) => pqc.lock(want(k, 'keys').export(), bytes(pw), 'keys'),
-  load_keys: (r, v, pw) => pqc.importKeys(pqc.unlock(text(v), bytes(pw), 'keys')),
+  load_keys: (r, v, pw) => { const raw = pqc.unlock(text(v), bytes(pw), 'keys'); try { return pqc.importKeys(raw); } finally { raw.fill(0); } },
   read_file: (r, f) => r.file(f, (p) => withFile(p, fs.constants.O_RDONLY, (fd) => { if (fs.fstatSync(fd).size > MAX_TEXT) tooBig(); return r.sized(fs.readFileSync(fd, 'utf8')); })),
   serve: (r, port, f) => r.serve(port, f),
   reply: (r, status, body, type) => makeReply(whole(status), body, type),

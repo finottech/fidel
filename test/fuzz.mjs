@@ -15,7 +15,8 @@ import * as pqc from '../src/pqc.mjs';
 const seconds = Number(process.argv[2] ?? 20);
 let seed = Number(process.argv[3] ?? Date.now() % 2147483647) || 1;
 console.log(`seed ${seed}`);
-const rnd = (n) => (seed = (seed * 48271) % 2147483647) % n, pick = (a) => a[rnd(a.length)];
+const rnd = (n) => { let t = (seed = (seed + 0x6d2b79f5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) % n; }; // mulberry32
+const pick = (a) => a[rnd(a.length)];
 
 const root = path.resolve(import.meta.dirname, '..');
 const samples = fs.readdirSync(path.join(root, 'examples'), { recursive: true }).filter((f) => f.endsWith('.fidel')).map((f) => fs.readFileSync(path.join(root, 'examples', f), 'utf8'));

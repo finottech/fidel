@@ -99,6 +99,7 @@ const REQUESTS = {
     });
   },
   launch(a, reply) {
+    if (this.session) throw new Error('Already started');
     if (typeof a.program !== 'string') throw new Error('No program to debug');
     this.session = this.start(a, this); this.lang = this.session.lang;
     this.root = fs.realpathSync.native(path.dirname(a.program));
@@ -108,7 +109,7 @@ const REQUESTS = {
   },
   setBreakpoints(a, reply) { reply({ breakpoints: this.placeBreakpoints(a.source.path ?? '', a.breakpoints ?? []) }); },
   setExceptionBreakpoints(a, reply) { this.debugger.stopOnErrors = (a.filters ?? []).includes('errors'); reply(); },
-  configurationDone(a, reply) { reply(); this.ready = true; },
+  configurationDone(a, reply) { if (!this.debugger) throw new Error('Nothing has been launched'); reply(); this.ready = true; },
   threads(a, reply) { reply({ threads: [{ id: 1, name: 'Fidel' }] }); },
   stackTrace(a, reply) {
     const D = this.debugger, all = [...D.frames.keys()].reverse(), from = a.startFrame ?? 0;
@@ -130,8 +131,9 @@ const REQUESTS = {
   },
   variables(a, reply) { const r = this.refs[a.variablesReference - 1]; reply({ variables: (r?.list ?? this.debugger.parts(r?.value)).map((x) => this.variable(x)) }); },
   evaluate(a, reply) {
-    if (this.asking && a.context === 'repl') { this.answer = a.expression; this.asking = false; return reply({ result: '', variablesReference: 0 }); }
+    if (this.asking && a.context === 'repl') { this.answer = String(a.expression ?? ''); this.asking = false; return reply({ result: '', variablesReference: 0 }); }
     if (!this.paused) throw new Error('The program is running. Pause it first.');
+    if (typeof a.expression !== 'string') throw new Error('Nothing to work out');
     // Pointing at something with the mouse must never run code.
     const v = this.debugger.evaluate(a.expression, this.debugger.frames[(a.frameId ?? this.debugger.frames.length) - 1], { simple: a.context === 'hover' });
     this.debugger.R.flush();
