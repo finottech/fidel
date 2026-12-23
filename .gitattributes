@@ -1,0 +1,4 @@
+# The same bytes on every system, so signatures and checksums stay right
+* text=auto eol=lf
+*.vsix binary
+fidel.cmd eol=crlf

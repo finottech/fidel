@@ -13,7 +13,7 @@ import * as pqc from '../src/pqc.mjs';
 import { selfSigned } from '../src/certificate.mjs';
 import { FidelError, plain } from '../src/languages.mjs';
 import { TLS_POLICY } from '../src/tls-policy.mjs';
-import { fidel } from './program.mjs';
+import { fidel, onlyOwner } from './program.mjs';
 
 const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-std-')));
 const env = { ...process.env, FIDEL_PASSWORD: 'correct horse battery staple' }, f = (n) => path.join(dir, n), hex = (s) => Buffer.from(s, 'hex');
@@ -72,7 +72,7 @@ test('passwords follow NIST SP 800-63B-4', () => {
   const make = (pw, n) => spawnSync(fidel, ['keygen', f(n)], { env: { ...env, FIDEL_PASSWORD: pw }, encoding: 'utf8' });
   for (const pw of ['fourteen chars', 'aaaaaaaaaaaaaaaaaaaa', 'abcdefabcdefabcdef', 'Password1234567!', 'passwordpassword1', '123456789012345', 'ሀለሐመሠረሰ']) { assert.equal(make(pw, 'weak').status, 1, pw); assert.ok(!fs.existsSync(f('weak.key'))); }
   for (const [i, pw] of ['zebra lamp quiet river', 'ዝሆን መብራት ጸጥታ ወንዝ ደመና', 'x'.repeat(3) + 'qvmzktrw pld fnb'].entries()) assert.equal(make(pw, `good${i}`).status, 0, pw);
-  assert.equal(fs.statSync(f('good0.key')).mode & 0o777, 0o600);
+  assert.ok(onlyOwner(f('good0.key')));
 });
 test('certificates follow RFC 5280 and RFC 1123', { skip: spawnSync('openssl', ['version']).status !== 0 && 'needs openssl' }, () => {
   for (const host of ['localhost', 'a-b.example.com', '127.0.0.1', '::1', `${'a'.repeat(63)}.example`]) for (const browser of [true, false]) {

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { parse } from './parser.mjs';
 import { FidelError, fold } from './languages.mjs';
 import { FOLDER, MAIN, Project, isPackageName } from './packages.mjs';
+import { specialName, windows } from './windows.mjs';
 
 export function load(main) {
   const root = fs.realpathSync.native(path.dirname(path.resolve(main)));
@@ -46,6 +47,7 @@ export function load(main) {
     }
     // Modules must be inside the main program's folder, even through links, and each package keeps to its own.
     let full;
+    if (windows && specialName(s.path)) throw new FidelError('path', [s.path], s.line);
     try { full = fs.realpathSync.native(path.resolve(root, path.dirname(from), s.path)); }
     catch (e) { throw new FidelError('io', [s.path, e.code], s.line); }
     const rel = path.relative(root, full).split(path.sep).join('/');

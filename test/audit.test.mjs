@@ -12,7 +12,7 @@ import { isPackageName } from '../src/packages.mjs';
 import { FidelError } from '../src/languages.mjs';
 import { TLS_POLICY } from '../src/tls-policy.mjs';
 import * as pqc from '../src/pqc.mjs';
-import { fidel } from './program.mjs';
+import { fidel, windows } from './program.mjs';
 
 const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-audit-')));
 const run = (src, o = {}) => { let s = ''; new Interpreter({ out: (x) => (s += x), ...o }).run(parse(src)); return s.trim(); };
@@ -52,9 +52,10 @@ test('unlock cannot open a private-key file, new or old', () => {
 });
 test('random at the edge of exact numbers', () => { fails('random(9007199254740990, 9007199254740991)', 'numeral'); assert.match(run('print(random(9007199254740989, 9007199254740990))'), /^90071992547409(89|90)$/); });
 test('files: links, pipes and folders are refused, and saving replaces everything', () => {
-  fs.writeFileSync(path.join(dir, 'a.txt'), 'a long text'); fs.symlinkSync('a.txt', path.join(dir, 'inside-link')); execFileSync('mkfifo', [path.join(dir, 'pipe')]); fs.mkdirSync(path.join(dir, 'folder'));
+  fs.writeFileSync(path.join(dir, 'a.txt'), 'a long text'); fs.symlinkSync('a.txt', path.join(dir, 'inside-link')); if (!windows) execFileSync('mkfifo', [path.join(dir, 'pipe')]); fs.mkdirSync(path.join(dir, 'folder'));
   assert.equal(run('write_file("a.txt", "ሀ")\nwrite_file("new.txt", "")\nprint(read_file("a.txt") + read_file("new.txt"))', { filesDir: dir }), 'ሀ');
-  for (const n of ['inside-link', 'pipe', 'folder']) for (const f of [`read_file("${n}")`, `write_file("${n}", "x")`]) assert.throws(() => run(f, { filesDir: dir }), (e) => ['path', 'io'].includes(e.code), f);
+  if (windows) for (const n of ['\\\\localhost\\c$\\x', '//localhost/c$/x', 'C:x', 'a.txt:hidden', 'NUL', 'sub/con.txt', 'a.txt.', 'a.txt ']) { fails(`read_file(${JSON.stringify(n)})`, 'path', { filesDir: dir }); fails(`write_file(${JSON.stringify(n)}, "x")`, 'path', { filesDir: dir }); }
+  for (const n of ['inside-link', 'folder', ...(windows ? [] : ['pipe'])]) for (const f of [`read_file("${n}")`, `write_file("${n}", "x")`]) assert.throws(() => run(f, { filesDir: dir }), (e) => ['path', 'io'].includes(e.code), f);
 });
 test('web server: odd reply types, and many large requests at once', async () => {
   const env = { ...process.env, FIDEL_PASSWORD: 'correct horse battery' }, port = 52000 + (process.pid % 8000), crt = path.join(dir, 's.crt');

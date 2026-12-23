@@ -10,6 +10,7 @@ import { toGeez } from './lexer.mjs';
 import * as pqc from './pqc.mjs';
 import { Network } from './network.mjs';
 import { compile, LINES } from './compiler.mjs';
+import { fromConsole, specialName, windows, windowsConsole } from './windows.mjs';
 
 const MAX_ITEMS = 2 ** 24, MAX_TEXT = 2 ** 26; // largest single list and text
 const MAX = Number.MAX_SAFE_INTEGER;
@@ -46,6 +47,7 @@ const tooBig = () => { throw new FidelError('memory'); };
 const safe = (n) => { if (!Number.isFinite(n) || (Number.isInteger(n) && !Number.isSafeInteger(n))) throw new FidelError('overflow'); return n; };
 
 export function readLine() {
+  if (windowsConsole) return fromConsole('line').text;
   const bytes = [], b = Buffer.alloc(1);
   for (;;) {
     let n;
@@ -62,6 +64,13 @@ export function readLine() {
 
 // Reads a line without showing it on screen.
 export function readSecret(prompt) {
+  if (windowsConsole) {
+    process.stderr.write(prompt);
+    const { text, cancelled } = fromConsole('secret');
+    process.stderr.write('\n');
+    if (cancelled) process.exit(130);
+    return text;
+  }
   const { stdin, stderr } = process;
   if (!stdin.isTTY) { stderr.write(prompt); return readLine() ?? ''; }
   stdin.setRawMode(true);
@@ -85,6 +94,7 @@ export function readSecret(prompt) {
 const terminal = isatty(1);
 // Writes everything before returning, so nothing is lost if the program stops right after.
 export function writeOut(s) {
+  if (windows && terminal) { process.stdout.write(plain(s)); return; } // the only way that shows Amharic there; it does not return early
   let b = Buffer.from(terminal ? plain(s) : s); // files and pipes get exactly what was printed
   while (b.length) {
     try { b = b.subarray(fs.writeSync(1, b)); }
@@ -453,6 +463,7 @@ export class Interpreter {
   file(name, use) {
     want(name, 'text');
     if (!this.filesDir) throw new FidelError('files');
+    if (windows && specialName(name)) throw new FidelError('path', [name]);
     try {
       let full = path.resolve(this.filesDir, name);
       full = path.join(fs.realpathSync(path.dirname(full)), path.basename(full));

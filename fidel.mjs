@@ -16,6 +16,7 @@ import { TerminalUI } from './src/debug-terminal.mjs';
 import { EditorUI } from './src/debug-editor.mjs';
 import { selfSigned } from './src/certificate.mjs';
 import * as pqc from './src/pqc.mjs';
+import { onlyOwner, windows } from './src/windows.mjs';
 
 const HELP = `ፊደል · Fidel: code in Amharic or English, with post-quantum security
 
@@ -141,6 +142,7 @@ try {
     const pw = newPassword([`${a}.key`, `${a}.pub`]), keys = pqc.newKeys();
     // "wx": never overwrite an existing key
     fs.writeFileSync(`${a}.key`, pqc.lock(keys.export(), Buffer.from(pw), 'keys') + '\n', { mode: 0o600, flag: 'wx' });
+    onlyOwner(`${a}.key`);
     fs.writeFileSync(`${a}.pub`, keys.publicText + '\n', { flag: 'wx' });
     console.log(`${a}.key  (private, locked with your password: never share it)\n${a}.pub  (public: share it)`);
   } else if (cmd === 'cert') {
@@ -149,6 +151,7 @@ try {
     let made;
     try { made = selfSigned(b, { browser: opts.browser }); } catch (e) { quit(e.message); }
     fs.writeFileSync(`${a}.crt.key`, pqc.lock(Buffer.from(made.key), Buffer.from(pw), 'cert') + '\n', { mode: 0o600, flag: 'wx' });
+    onlyOwner(`${a}.crt.key`);
     fs.writeFileSync(`${a}.crt`, made.cert, { flag: 'wx' });
     console.log(`${a}.crt      (public, valid for one year)\n${a}.crt.key  (private, locked with your password)`);
   } else if (cmd === 'sign') {
@@ -163,7 +166,7 @@ try {
     const program = load(cmd);
     checkTrust(cmd, program);
     const allowed = permissions();
-    if (allowed.maxTime) watchdog(allowed.maxTime, new FidelError('time').format(lang));
+    if (allowed.maxTime) watchdog(allowed.maxTime, new FidelError('time').format(windows ? 'en' : lang)); // its thread cannot show Amharic on Windows
     new Interpreter({ lang, ...allowed, args: args.slice(1), files: program.files }).run(program.files.get(program.id).ast);
   }
 } catch (e) {

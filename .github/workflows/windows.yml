@@ -1,0 +1,36 @@
+# Builds the Windows program on a real Windows computer and runs every test against it.
+# Runs only when something is pushed to the branch "windows-test". The results go to the branch "windows-results".
+name: Windows
+on:
+  push:
+    branches: [windows-test]
+permissions:
+  contents: write # only to save the results
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      - name: Build and test
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'; $z = 'node-v26.13.1-win-x64.zip'; New-Item -ItemType Directory results | Out-Null
+          curl.exe -sSf -o $z "https://nodejs.org/dist/v26.13.1/$z"
+          if ((Get-FileHash $z).Hash -ne 'e2edda75bfb089654705cf65a13b58933bfd5f57148e8ebda916f58a2474f1f7') { throw 'wrong engine' }
+          & "$env:SystemRoot\System32\tar.exe" -xf $z
+          $env:PATH = "$PWD\node-v26.13.1-win-x64;$env:PATH"
+          node standalone/build.mjs $z *> results/build.txt
+          $exe = "$PWD\standalone\out\fidel-windows\fidel.exe"; $env:FIDEL_TEST_PROGRAM = $exe
+          (Get-FileHash $exe).Hash | Out-File results/sha256.txt
+          foreach ($t in 'test','limits','network','editor','packages','debug','audit','standards') { node --test --test-timeout=60000 "test/$t.test.mjs" *> "results/$t.txt" }
+          node test/fuzz.mjs 30 *> results/fuzz.txt
+          node test/fuzz-net.mjs 30 *> results/fuzz-net.txt
+          Start-Process powershell -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','test\windows-console.ps1',"`"$exe`"","`"$PWD\results`""
+          exit 0
+      - name: Save the results
+        shell: pwsh
+        run: |
+          cd results; git init -q -b windows-results; git config user.name fidel-test; git config user.email fidel-test@users.noreply.github.com
+          git add -A; git commit -q -m "Windows results for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" windows-results

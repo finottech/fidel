@@ -8,7 +8,7 @@ import https from 'node:https';
 import { spawn } from 'node:child_process';
 import { TLS_POLICY } from '../src/tls-policy.mjs';
 import { selfSigned } from '../src/certificate.mjs';
-import { fidel } from './program.mjs';
+import { fidel, onlyOwner } from './program.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-net-')), f = (n) => path.join(dir, n);
@@ -131,7 +131,7 @@ test('serving needs permission and the certificate password', async () => {
   assert.match((await code('serve(9, fn(q) { return 1 })', '--allow-serve', '10', '--cert', f('s.crt'))).err, /not allowed/);
   assert.match((await code('1', '--allow-serve', '10')).err, /--cert/);
   assert.ok(!fs.readFileSync(f('s.crt.key'), 'utf8').includes('PRIVATE'));
-  assert.equal(fs.statSync(f('s.crt.key')).mode & 0o777, 0o600);
+  assert.ok(onlyOwner(f('s.crt.key')));
   assert.match((await code(`serve(${PORT}, fn(q) { return 1 })`, '--allow-serve', String(PORT), '--cert', f('s.crt'))).err, /EADDRINUSE/);
 });
 test('guestbook example escapes what visitors write', async () => {
