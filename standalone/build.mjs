@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { bundle } from './bundle.mjs';
 
 const ENGINES = {
@@ -30,7 +30,10 @@ const engine = path.join(work, folder, node), program = path.join(out, programNa
 // The engine builds its own program where it can run; for another system, this Node.js does it.
 const runs = system === 'windows' ? process.platform === 'win32' : process.platform === 'darwin' && process.arch === 'arm64', builder = runs ? engine : process.execPath;
 if (!runs && !folder.startsWith(`node-${process.version}-`)) stop(`Run this with the same Node.js version as ${folder}`);
+if (!runs && !canBuild()) stop('This Node.js cannot build programs (Homebrew turns that off). Use the one from nodejs.org');
 if (system === 'windows') unsign(engine);
+
+function canBuild() { return !/disabled/.test(spawnSync(process.execPath, ['--build-sea', path.join(work, 'none.json')], { encoding: 'utf8' }).stderr); }
 
 // Adding Fidel breaks the signature that says "made by Node.js", and it would no longer be true. So take it off.
 function unsign(file) {
@@ -44,13 +47,15 @@ function unsign(file) {
 }
 fs.writeFileSync(path.join(work, 'fidel.cjs'), bundle());
 fs.writeFileSync(path.join(work, 'sea.json'), JSON.stringify({
-  main: path.join(work, 'fidel.cjs'), output: program, executable: engine, disableExperimentalSEAWarning: true, useCodeCache: false, useSnapshot: false,
+  main: 'fidel.cjs', // a short name, because it is stored in the program: a full path would show the builder's own folders
+  output: program, executable: engine, disableExperimentalSEAWarning: true, useCodeCache: false, useSnapshot: false,
   execArgv: ['--stack-size=3900'], // room for deep recursion, as in the "fidel" script
   execArgvExtension: 'none', // NODE_OPTIONS from outside cannot change how the program runs
 }));
 fs.rmSync(program, { force: true });
-execFileSync(builder, ['--build-sea', path.join(work, 'sea.json')], { stdio: ['ignore', 'ignore', 'inherit'] });
+execFileSync(builder, ['--build-sea', 'sea.json'], { cwd: work, stdio: ['ignore', 'ignore', 'inherit'] });
 if (system !== 'windows') execFileSync('codesign', ['--force', '--sign', '-', program], { stdio: ['ignore', 'ignore', 'pipe'] });
+if (fs.readFileSync(program).includes(import.meta.dirname)) { fs.rmSync(program); stop('The program contains the path of this folder'); }
 fs.copyFileSync(path.join(work, folder, 'LICENSE'), path.join(out, 'ENGINE-LICENSE'));
 for (const f of ['LICENSE', 'NOTICE']) fs.copyFileSync(path.join(import.meta.dirname, '..', f), path.join(out, f));
 fs.rmSync(work, { recursive: true, force: true });

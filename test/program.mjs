@@ -12,5 +12,7 @@ export const windows = process.platform === 'win32';
 export const onlyOwner = (file) => {
   if (!windows) return (fs.statSync(file).mode & 0o777) === 0o600;
   const rules = spawnSync('icacls', [file], { encoding: 'utf8' }).stdout.replaceAll(file, '').split('\n').map((l) => l.trim()).filter((l) => /:\(/.test(l));
-  return rules.length === 1 && /^OWNER RIGHTS:\(F\)$/.test(rules[0]);
+  if (rules.length === 1 && /^OWNER RIGHTS:\(F\)$/.test(rules[0])) return true;
+  console.error('rules on the file:', rules);
+  return false;
 };

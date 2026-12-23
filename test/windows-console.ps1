@@ -18,7 +18,7 @@ public static class Con {
   [StructLayout(LayoutKind.Sequential)] struct SA { public int n; public IntPtr d; public int inherit; }
   [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] struct SI { public int cb; public string r, d, t; public int x, y, xs, ys, xc, yc, fa, fl; public short sw, r2; public IntPtr p2, i, o, e; }
   [StructLayout(LayoutKind.Sequential)] struct PI { public IntPtr p, t; public int pid, tid; }
-  [StructLayout(LayoutKind.Explicit)] public struct REC { [FieldOffset(0)] public ushort type; [FieldOffset(4)] public int down; [FieldOffset(8)] public ushort rep; [FieldOffset(10)] public ushort vk; [FieldOffset(12)] public ushort scan; [FieldOffset(14)] public char ch; [FieldOffset(16)] public uint state; }
+  [StructLayout(LayoutKind.Explicit, CharSet=CharSet.Unicode)] public struct REC { [FieldOffset(0)] public ushort type; [FieldOffset(4)] public int down; [FieldOffset(8)] public ushort rep; [FieldOffset(10)] public ushort vk; [FieldOffset(12)] public ushort scan; [FieldOffset(14)] public char ch; [FieldOffset(16)] public uint state; }
   static IntPtr i, o;
   static void Type(string s) {
     foreach (char c in s) { var r = new REC[2]; for (int k = 0; k < 2; k++) { r[k].type = 1; r[k].down = 1 - k; r[k].rep = 1; r[k].ch = c; r[k].vk = (ushort)(c == '\r' ? 13 : c == '\b' ? 8 : 0); } uint d; WriteConsoleInputW(i, r, 2, out d); Thread.Sleep(15); }

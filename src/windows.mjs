@@ -14,7 +14,9 @@ export const specialName = (name) => /^[\\/]{2}|[:*?"<>|\u0000-\u001f]/.test(nam
 
 // Lets only the file's owner read it, as mode 600 does on other systems. (S-1-3-4 means "the owner".)
 export function onlyOwner(file) {
-  if (windows) execFileSync(path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'icacls.exe'), [path.resolve(file), '/inheritance:r', '/grant:r', '*S-1-3-4:F'], { stdio: 'ignore' });
+  if (!windows) return;
+  // "/reset" first removes rules set on the file itself, which "/inheritance:r" would keep.
+  for (const change of [['/reset'], ['/inheritance:r', '/grant:r', '*S-1-3-4:F']]) execFileSync(path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'icacls.exe'), [path.resolve(file), ...change], { stdio: 'ignore' });
 }
 
 // Reading the console as bytes loses Amharic letters on Windows. Node's own console reader does not,

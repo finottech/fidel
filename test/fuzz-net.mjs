@@ -9,6 +9,7 @@ import path from 'node:path';
 import tls from 'node:tls';
 import { spawn, spawnSync } from 'node:child_process';
 import { selfSigned } from '../src/certificate.mjs';
+import { fidel } from './program.mjs';
 import { TLS_POLICY } from '../src/tls-policy.mjs';
 
 const seconds = Number(process.argv[2] ?? 20);
@@ -16,7 +17,7 @@ let seed = Number(process.argv[3] ?? Date.now() % 2147483647) || 1;
 console.log(`seed ${seed}`);
 const rnd = (n) => { let t = (seed = (seed + 0x6d2b79f5) | 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) % n; }; // mulberry32
 const pick = (a) => a[rnd(a.length)];
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-fuzz-')), fidel = path.resolve(import.meta.dirname, '../fidel'), port = 20000 + (process.pid % 9000);
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-fuzz-')), port = 20000 + (process.pid % 9000);
 const env = { ...process.env, FIDEL_PASSWORD: 'correct horse battery staple' }, f = (n) => path.join(dir, n), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const failures = new Set(), count = { requests: 0, answers: 0, certificates: 0, 'debugger messages': 0, 'server answers read': 0 }, end = Date.now() + seconds * 1000, children = [];
 process.on('exit', () => children.forEach((p) => p.kill('SIGKILL')));
