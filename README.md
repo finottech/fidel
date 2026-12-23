@@ -1,7 +1,7 @@
 # ፊደል · Fidel
 
 A programming language you can write in **Amharic or English**, or both in one file, with post-quantum security built in.
-It needs Node.js 24.7 or newer and nothing else.
+Use it as one program that needs nothing else, or with Node.js 24.7 or newer.
 
 ```sh
 ./fidel examples/hello.am.fidel          # run a program
@@ -16,8 +16,8 @@ node --test test/*.test.mjs test/test.mjs # run the tests
 | | One program | With Node.js |
 |---|---|---|
 | Needs | Nothing else | Node.js 24.7 or newer |
-| Works on | Macs with an Apple chip, for now | Any Mac or Linux computer |
-| Size | About 140 MB (30 MB to download) | Under 1 MB |
+| Works on | Macs with an Apple chip, for now | Macs. Linux should work too, but has not been tested |
+| Size | About 140 MB (42 MB as a zip) | Under 1 MB |
 | Good for | Using Fidel | Changing Fidel itself, or running it on servers |
 | Start it with | `fidel program.fidel` | `./fidel program.fidel` |
 
