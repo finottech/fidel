@@ -29,7 +29,7 @@ function join(entry) {
     src = src.replace(/new Worker\(new URL\('\.\/([\w-]+\.mjs)', import\.meta\.url\), \{/g, (_, name) => `new Worker(${JSON.stringify(join(path.join(root, 'src', name)))}, { eval: true,`);
     if (/^(import|export)\b/m.test(src) || src.includes('import.meta')) throw new Error(`an import or export in ${file} was not understood`);
     active.delete(file); done.set(file, exported);
-    out.push(`// ---- ${path.relative(root, file)}\nconst ${id(file)} = (() => {\n${src}\nreturn { ${exported.join(', ')} };\n})();\n`);
+    out.push(`// ---- ${path.relative(root, file).split(path.sep).join('/')}\nconst ${id(file)} = (() => {\n${src}\nreturn { ${exported.join(', ')} };\n})();\n`);
   };
   add(entry);
   return `'use strict';\n${out.join('')}`;

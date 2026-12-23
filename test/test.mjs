@@ -9,7 +9,7 @@ import { translate, toGeez, parseGeez } from '../src/lexer.mjs';
 import { Interpreter, ethiopianDate } from '../src/interpreter.mjs';
 import { FidelError, KEYWORDS, BUILTINS } from '../src/languages.mjs';
 import * as pqc from '../src/pqc.mjs';
-import { fidel } from './program.mjs';
+import { fidel, onlyOwner } from './program.mjs';
 
 const run = (src, o = {}) => { let s = ''; new Interpreter({ out: (x) => (s += x), ...o }).run(parse(src)); return s.trim(); };
 const fails = (src, code, o) => assert.throws(() => run(src, o), (e) => e instanceof FidelError && e.code === code || assert.fail(`${src} -> ${e.code ?? e}`));
@@ -39,7 +39,7 @@ test('mistakes give clear errors, never crashes', () => {
   assert.equal(run('try { fn f() { f() }\nf() } catch e { print("ok") }\nfn g() { return 1 }\nprint(g())'), 'ok\n1');
   const f = path.join(tmp(), 'deep.fidel');
   fs.writeFileSync(f, 'fn d(n) { if n == 0 { return 0 } else { for i in [1] { return 1 + d(n - 1) } } }\nprint(d(900))\nfn forever() { return forever() + 1 }\nforever()');
-  const r = spawnSync(path.resolve(import.meta.dirname, '../fidel'), [f], { encoding: 'utf8' });
+  const r = spawnSync(fidel, [f], { encoding: 'utf8' });
   assert.equal(r.stdout, '900\n'); assert.match(r.stderr, /too many nested calls/);
   assert.equal(run('print(from_json("{\\"__proto__\\": 1}"))'), '{"__proto__": 1}');
 });
@@ -118,7 +118,7 @@ test('files: off by default, locked to one folder', () => {
   fs.symlinkSync(path.join(d, 'out.txt'), path.join(inner, 'link')); fs.symlinkSync(d, path.join(inner, 'dir'));
   fails('read_file("a")', 'files');
   assert.equal(run('write_file("a", "ሀ")\nprint(read_file("a"))', { filesDir: inner }), 'ሀ');
-  for (const p of ['../out.txt', path.join(d, 'out.txt'), 'link', 'dir/out.txt', '..', '.']) { fails(`read_file("${p}")`, 'path', { filesDir: inner }); fails(`write_file("${p}", "x")`, 'path', { filesDir: inner }); }
+  for (const p of ['../out.txt', path.join(d, 'out.txt'), 'link', 'dir/out.txt', '..', '.']) { fails(`read_file(${JSON.stringify(p)})`, 'path', { filesDir: inner }); fails(`write_file(${JSON.stringify(p)}, "x")`, 'path', { filesDir: inner }); }
   assert.equal(fs.readFileSync(path.join(d, 'out.txt'), 'utf8'), 'private');
 });
 test('signed programs: any change to any file is refused', () => {
@@ -126,7 +126,7 @@ test('signed programs: any change to any file is refused', () => {
   w('main.fidel', 'use "a.fidel" as a\nprint(a.v, arguments())'); w('a.fidel', 'let v = 1'); w('b.fidel', 'let v = 2');
   assert.equal(sh(['keygen', f('me')]).status, 0); assert.equal(sh(['keygen', f('evil')]).status, 0);
   assert.equal(sh(['keygen', f('me')]).status, 1); // never overwrites
-  assert.equal(fs.statSync(f('me.key')).mode & 0o777, 0o600);
+  assert.ok(onlyOwner(f('me.key')));
   const go = () => sh(['--trust', f('me.pub'), f('main.fidel'), 'x', '--y']);
   assert.match(go().stderr, /REFUSED/); // unsigned
   assert.equal(sh(['sign', f('main.fidel'), '--key', f('me.key')]).status, 0);
