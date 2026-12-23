@@ -149,6 +149,7 @@ const T = (x, l) => typeName(x, l);
 const MESSAGES = {
   char: [(c) => `unexpected character ${c}`, (c) => `ያልተጠበቀ ምልክት ${c}`],
   hidden: [(c) => `hidden or direction-changing character ${c} is not allowed in source code`, (c) => `ድብቅ ምልክት ${c} በኮድ ውስጥ አይፈቀድም`],
+  mixed: [(n) => `'${n}' mixes Amharic and English letters in one word; separate them with _`, (n) => `'${n}' በአንድ ቃል ውስጥ የአማርኛና የእንግሊዝኛ ፊደላትን ይቀላቅላል፤ በ _ ይለያዩዋቸው`],
   string: [() => `text is missing its closing quote`, () => `ጽሑፉ የመዝጊያ ጥቅስ የለውም`],
   escape: [(c) => `unknown escape \\${c}`, (c) => `ያልታወቀ ምልክት \\${c}`],
   numeral: [(n) => `invalid number ${n}`, (n) => `ትክክል ያልሆነ ቁጥር ${n}`],

@@ -110,18 +110,29 @@ export function verify(data, sig, pubText, purpose = 'message') {
   } catch { return false; }
 }
 
-const LOCK = Buffer.from('fidel-lock-v1');
+// Each kind of locked thing has its own label, so a program's unlock() can never open a private-key file.
+const KINDS = { data: 'fidellock1', keys: 'fidelkeys1', cert: 'fidelcert1' };
+const label = (kind) => Buffer.from(kind === 'data' ? 'fidel-lock-v1' : `fidel-lock-v1:${kind}`);
 const stretch = (password, salt) => {
   if (!password.length) throw new FidelError('password');
   return c.argon2Sync('argon2id', { message: password, nonce: salt, parallelism: 4, tagLength: 32, memory: 65536, passes: 3 });
 };
-export function lock(plain, password) {
+export function lock(plain, password, kind = 'data') {
   const salt = c.randomBytes(SALT);
-  return encode('fidellock1', Buffer.concat([salt, seal(stretch(password, salt), plain, LOCK)]));
+  return encode(KINDS[kind], Buffer.concat([salt, seal(stretch(password, salt), plain, label(kind))]));
 }
-export function unlock(text, password) {
-  const buf = decode('fidellock1', text, 'decrypt');
+export function unlock(text, password, kind = 'data') {
+  // Key and certificate files made before the labels were separated still open.
+  const as = kind !== 'data' && text.startsWith('fidellock1.') ? 'data' : kind;
+  const buf = decode(KINDS[as], text, 'decrypt');
   if (buf.length < SALT + NONCE + TAG) throw new FidelError('decrypt');
   const key = stretch(password, buf.subarray(0, SALT));
-  try { return open(key, buf.subarray(SALT), LOCK); } catch { throw new FidelError('decrypt'); }
+  let plain;
+  try { plain = open(key, buf.subarray(SALT), label(as)); } catch { throw new FidelError('decrypt'); }
+  if (kind === 'data') { // ... but such an old key file must not be opened as ordinary data
+    let isKeys = true;
+    try { importKeys(plain); } catch { isKeys = false; }
+    if (isKeys) throw new FidelError('decrypt');
+  }
+  return plain;
 }

@@ -132,7 +132,7 @@ try {
     if (!a) quit(HELP);
     const pw = newPassword([`${a}.key`, `${a}.pub`]), keys = pqc.newKeys();
     // "wx": never overwrite an existing key
-    fs.writeFileSync(`${a}.key`, pqc.lock(keys.export(), Buffer.from(pw)) + '\n', { mode: 0o600, flag: 'wx' });
+    fs.writeFileSync(`${a}.key`, pqc.lock(keys.export(), Buffer.from(pw), 'keys') + '\n', { mode: 0o600, flag: 'wx' });
     fs.writeFileSync(`${a}.pub`, keys.publicText + '\n', { flag: 'wx' });
     console.log(`${a}.key  (private, locked with your password: never share it)\n${a}.pub  (public: share it)`);
   } else if (cmd === 'cert') {
@@ -140,7 +140,7 @@ try {
     const pw = newPassword([`${a}.crt`, `${a}.crt.key`]);
     let made;
     try { made = selfSigned(b, { browser: opts.browser }); } catch (e) { quit(e.message); }
-    fs.writeFileSync(`${a}.crt.key`, pqc.lock(Buffer.from(made.key), Buffer.from(pw)) + '\n', { mode: 0o600, flag: 'wx' });
+    fs.writeFileSync(`${a}.crt.key`, pqc.lock(Buffer.from(made.key), Buffer.from(pw), 'cert') + '\n', { mode: 0o600, flag: 'wx' });
     fs.writeFileSync(`${a}.crt`, made.cert, { flag: 'wx' });
     console.log(`${a}.crt      (public, valid for one year)\n${a}.crt.key  (private, locked with your password)`);
   } else if (cmd === 'sign') {
@@ -169,7 +169,7 @@ function password(prompt) { return process.env.FIDEL_PASSWORD ?? readSecret(prom
 function say(en, am) { return lang === 'am' ? am : en; }
 function unlockKeys() {
   const locked = fs.readFileSync(opts.key, 'utf8').trim();
-  return pqc.importKeys(pqc.unlock(locked, Buffer.from(password('Key password: '))));
+  return pqc.importKeys(pqc.unlock(locked, Buffer.from(password('Key password: ')), 'keys'));
 }
 function openProject() { return new Project(fs.realpathSync.native(opts.project ?? '.')); }
 
@@ -268,7 +268,7 @@ function permissions() {
     if (!m || port < 1 || port > 65535) quit('--allow-serve needs a port such as 8443, or 0.0.0.0:8443');
     if (!opts.cert) quit('--allow-serve also needs --cert <file.crt>. Make one with: fidel cert <name> localhost');
     const cert = fs.readFileSync(opts.cert, 'utf8'), saved = fs.readFileSync(`${opts.cert}.key`, 'utf8').trim();
-    const key = saved.startsWith('-----BEGIN') ? saved : pqc.unlock(saved, Buffer.from(password('Certificate password: '))).toString();
+    const key = saved.startsWith('-----BEGIN') ? saved : pqc.unlock(saved, Buffer.from(password('Certificate password: ')), 'cert').toString();
     p.server = { host: m[1]?.replace(/^\[|\]$/g, '') ?? '127.0.0.1', port, cert, key };
   }
   return p;

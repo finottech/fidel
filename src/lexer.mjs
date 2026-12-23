@@ -4,7 +4,8 @@ const START = /[A-Za-z_\u1200-\u135a\u1380-\u138f\u2d80-\u2dde\uab01-\uab2e]/;
 const PART = /[A-Za-z0-9_\u1200-\u135a\u135d-\u135f\u1380-\u138f\u2d80-\u2dde\uab01-\uab2e]/;
 const GEEZ = /[\u1369-\u137c]/;
 // Invisible and right-to-left override characters can make code look different from what it does.
-const HIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u061c\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/;
+// A line break that only some editors show (a lone \r, U+2028, ...) can make a comment look like code.
+const HIDDEN = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180e\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ufeff\uffa0\ufff0-\uffff]|\r(?!\n)|[\u{e0000}-\u{e0fff}]|\p{Cn}/u;
 const QUOTES = { '"': '"', '“': '”', '«': '»' };
 const PUNCT = { '፣': ',', '፥': ':', '፦': ':', '።': ';', '፤': ';' };
 const OPS = ['==', '!=', '<=', '>=', '+=', '-=', ...'+-*/%<>=(){}[],:;.'];
@@ -41,7 +42,7 @@ export function lex(src) {
   const bad = HIDDEN.exec(src.slice(i));
   if (bad) {
     const at = i + bad.index;
-    throw new FidelError('hidden', ['U+' + src.charCodeAt(at).toString(16).toUpperCase().padStart(4, '0')], src.slice(0, at).split('\n').length);
+    throw new FidelError('hidden', ['U+' + src.codePointAt(at).toString(16).toUpperCase().padStart(4, '0')], src.slice(0, at).split('\n').length);
   }
   const add = (type, value, start, extra) => toks.push({ type, value, start, end: i, line, ...extra });
   while (i < src.length) {
@@ -52,6 +53,8 @@ export function lex(src) {
     if (START.test(c)) {
       while (i < src.length && PART.test(src[i])) i++;
       const raw = src.slice(start, i), hit = LOOKUP.get(fold(raw));
+      // ዐ looks like O and ሀ like U, so one word may not mix alphabets. x_ዋጋ is fine: the _ keeps them apart.
+      if (raw.split('_').some((part) => /[A-Za-z]/.test(part) && /[^\x00-\x7f]/.test(part))) throw new FidelError('mixed', [raw], line);
       if (hit) add(hit.kind, hit.canon, start, { raw });
       else add('name', fold(raw), start, { raw });
       continue;

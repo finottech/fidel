@@ -10,6 +10,8 @@ const send = (m) => { port.postMessage(m); Atomics.add(flag, 0, 1); Atomics.noti
 process.on('uncaughtException', (e) => send({ fatal: e.code ?? e.message }));
 
 const MAX_REQUEST = 1024 * 1024, MAX_RESPONSE = 10 * 1024 * 1024, MAX_WAITING = 256;
+const MAX_BUFFERED = 64 * 1024 * 1024; // of request bodies, from all visitors together
+let buffered = 0;
 const SAFE_HEADERS = {
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
@@ -17,12 +19,12 @@ const SAFE_HEADERS = {
   'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
 };
 
-function readBody(stream, max, done) {
+function readBody(stream, max, done, count = () => true) {
   const parts = []; let size = 0, over = false;
   stream.on('data', (d) => {
     if (over) return;
     size += d.length;
-    if (size > max) { over = true; parts.length = 0; done(null); } else parts.push(d);
+    if (size > max || !count(d.length)) { over = true; parts.length = 0; done(null); } else parts.push(d);
   });
   stream.on('end', () => over || done(Buffer.concat(parts).toString()));
 }
@@ -34,6 +36,8 @@ function serve({ host, portNumber, cert, key }) {
     const plain = (code, close) => { if (!res.headersSent) res.writeHead(code, { 'content-type': 'text/plain', ...(close && { connection: 'close' }) }); res.end(); };
     // Browsers label requests made by other websites. Those may read pages, never change things.
     if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) return plain(403, true);
+    let mine = 0; // given back when the answer is finished or the visitor leaves
+    res.on('close', () => { buffered -= mine; mine = 0; });
     readBody(req, MAX_REQUEST, (body) => {
       if (body === null) return plain(413, true);
       if (waiting.size >= MAX_WAITING) return plain(503);
@@ -44,9 +48,10 @@ function serve({ host, portNumber, cert, key }) {
       waiting.set(id, res);
       res.on('close', () => waiting.delete(id));
       send({ request: { id, method: req.method, path, query: [...new URLSearchParams(q.join('?'))], headers: Object.entries(req.headers), body } });
-    });
+    }, (n) => { buffered += n; mine += n; return buffered <= MAX_BUFFERED; });
   });
   server.maxConnections = 1000;
+  server.setTimeout(60000); // a visitor who stops reading or sending is let go
   server.on('tlsClientError', (e, socket) => socket.destroy());
   server.on('clientError', (e, socket) => socket.destroy());
   server.on('error', (e) => send({ error: e.code ?? e.message }));

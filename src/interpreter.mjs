@@ -259,6 +259,29 @@ export class Interpreter {
     return s;
   }
   tick() { if (--this.fuel.n < 0) this.checkLimits(); }
+  // indexOf, but never slow: JavaScript's own can take minutes on texts made to be hard to search,
+  // and nothing can interrupt it. Large searches use the Knuth-Morris-Pratt method instead.
+  find(s, what, from) {
+    if (what.length < 32 || what.length * (s.length - from) < 1e7) return s.indexOf(what, from);
+    if (this.tableOf !== what) {
+      this.alloc(what.length);
+      const table = new Int32Array(what.length);
+      for (let i = 1, k = 0; i < what.length; i++) {
+        this.tick();
+        while (k && what.charCodeAt(i) !== what.charCodeAt(k)) k = table[k - 1];
+        if (what.charCodeAt(i) === what.charCodeAt(k)) k++;
+        table[i] = k;
+      }
+      this.table = table; this.tableOf = what;
+    }
+    for (let i = from, k = 0; i < s.length; i++) {
+      this.tick();
+      while (k && s.charCodeAt(i) !== what.charCodeAt(k)) k = this.table[k - 1];
+      if (s.charCodeAt(i) === what.charCodeAt(k)) k++;
+      if (k === what.length) return i - k + 1;
+    }
+    return -1;
+  }
 
   // Printing is collected and written in larger pieces, which is much faster.
   out(s) {
@@ -420,7 +443,7 @@ export class Interpreter {
     const { body, type } = content(this, m.get('body') ?? null), headers = headerList(m.get('headers'));
     const status = whole(m.get('status'));
     if (status < 200 || status > 599) throw new FidelError('numeral', [status]);
-    if (body !== null && !headers.some(([k]) => k === 'content-type')) headers.unshift(['content-type', m.has('type') ? MIME[want(m.get('type'), 'text')] ?? m.get('type') : type]);
+    if (body !== null && !headers.some(([k]) => k === 'content-type')) headers.unshift(['content-type', m.has('type') ? (Object.hasOwn(MIME, want(m.get('type'), 'text')) ? MIME[m.get('type')] : m.get('type')) : type]);
     return { status, headers, body };
   }
 
@@ -444,6 +467,12 @@ const text = (v) => want(v, 'text');
 const whole = (v) => { want(v, 'number'); if (!Number.isSafeInteger(v)) throw new FidelError('numeral', [v]); return v; };
 
 const MIME = { html: 'text/html; charset=utf-8', text: 'text/plain; charset=utf-8', json: 'application/json', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml' };
+// Opens an ordinary file only. O_NOFOLLOW closes the gap in which a file could be swapped for a link after
+// the check, and O_NONBLOCK with the type check keeps a pipe or device from hanging the program.
+function withFile(p, flags, use) {
+  const fd = fs.openSync(p, flags | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK, 0o666);
+  try { if (!fs.fstatSync(fd).isFile()) throw new FidelError('path', [path.basename(p)]); return use(fd); } finally { fs.closeSync(fd); }
+}
 const headerMap = (list) => new Map(list.map(([k, v]) => [k, v]));
 // Headers that decide where a message ends or goes are Fidel's job; a wrong one could smuggle requests.
 const FRAMING = /^(host|connection|content-length|transfer-encoding|upgrade|expect|te|trailer)$/;
@@ -470,9 +499,20 @@ function toJson(r, v) {
   }
   return t === 'list' ? `[${s}]` : `{${s}}`;
 }
-function fromJson(v) {
-  if (Array.isArray(v)) return v.map(fromJson);
-  if (v && typeof v === 'object') return new Map(Object.entries(v).map(([k, x]) => [k, fromJson(x)]));
+// JSON.parse cannot be interrupted, so work out roughly how much memory the result needs first.
+function roomForJson(r, s) {
+  let bytes = s.length * 2;
+  for (let i = 0; i < s.length; i++) {
+    if ((i & 1023) === 0) r.tick();
+    const c = s.charCodeAt(i);
+    if (c === 0x7b) bytes += 300; else if (c === 0x5b) bytes += 80; else if (c === 0x2c) bytes += 24; else if (c === 0x3a) bytes += 60;
+  }
+  if (bytes > r.maxMemory * 2 ** 20) tooBig();
+}
+function fromJson(r, v) {
+  r.tick();
+  if (Array.isArray(v)) return v.map((x) => fromJson(r, x));
+  if (v && typeof v === 'object') return new Map(Object.entries(v).map(([k, x]) => [k, fromJson(r, x)]));
   return typeof v === 'number' ? safe(v) : v;
 }
 // Seconds since 1970 -> [year, month, day] in the Ethiopian calendar, using Addis Ababa time (UTC+3).
@@ -497,9 +537,14 @@ const BUILTIN = {
   },
   push: (r, l, v) => { if (want(l, 'list').length >= MAX_ITEMS) tooBig(); l.push(v); return l; },
   remove: (r, o, k) => { const v = r.index(typeof o === 'string' ? want(o, 'list') : o, k); if (o instanceof Map) o.delete(k); else o.splice(k, 1); return v; },
-  has: (r, o, k) => (o instanceof Map ? o.has(text(k)) : typeof o === 'string' ? o.includes(text(k)) : want(o, 'list').some((x) => r.equal(x, k))),
+  has: (r, o, k) => (o instanceof Map ? o.has(text(k)) : typeof o === 'string' ? r.find(o, text(k), 0) >= 0 : want(o, 'list').some((x) => r.equal(x, k))),
   map_keys: (r, m) => { r.alloc(want(m, 'map').size); return [...m.keys()]; },
-  split: (r, s, by) => { r.alloc(text(s).length); return text(by) === '' ? [...s] : s.split(by); },
+  split: (r, s, by) => { r.alloc(text(s).length); if (text(by) === '') return [...s];
+    const out = []; let from = 0;
+    for (let at; (at = r.find(s, by, from)) >= 0; from = at + by.length) { r.tick(); out.push(s.slice(from, at)); }
+    out.push(s.slice(from));
+    return out;
+  },
   join: (r, l, by = '') => {
     let s = ''; text(by);
     want(l, 'list').forEach((x, i) => {
@@ -519,7 +564,7 @@ const BUILTIN = {
   type: (r, v) => typeName(typeOf(v), r.lang),
   round: (r, v) => Math.round(want(v, 'number')),
   floor: (r, v) => Math.floor(want(v, 'number')),
-  random: (r, a, b) => { if (whole(b) < whole(a) || b - a >= 2 ** 48 - 1) throw new FidelError('numeral', [b]); return randomInt(a, b + 1); },
+  random: (r, a, b) => { if (whole(b) < whole(a) || b === MAX || b - a >= 2 ** 48 - 1) throw new FidelError('numeral', [b]); return randomInt(a, b + 1); },
   geez: (r, v) => { if (whole(v) < 1) throw new FidelError('numeral', [v]); return toGeez(v); },
   error: (r, m) => { throw new FidelError('user', [r.show(m)]); },
   map: (r, l, f) => { r.alloc(want(l, 'list').length); return [...l].map((x) => r.call(f, [x])); },
@@ -528,12 +573,20 @@ const BUILTIN = {
   sort: (r, l, f) => { r.alloc(want(l, 'list').length * 4); return [...l].map((x) => [f === undefined ? x : r.call(f, [x]), x]).sort((a, b) => { r.tick(); return compare(r, a[0], b[0]); }).map((p) => p[1]); },
   reverse: (r, v) => { r.alloc(v?.length ?? 0); return (typeof v === 'string' ? [...v].reverse().join('') : [...want(v, 'list')].reverse()); },
   slice: (r, v, a, b) => { whole(a); if (b !== undefined) whole(b); r.alloc(v?.length ?? 0); return typeof v === 'string' ? [...v].slice(a, b).join('') : want(v, 'list').slice(a, b); },
-  position: (r, v, x) => { const i = typeof v === 'string' ? v.indexOf(text(x)) : want(v, 'list').findIndex((y) => r.equal(y, x)); return i < 0 ? null : typeof v === 'string' ? [...v.slice(0, i)].length : i; },
+  position: (r, v, x) => { const i = typeof v === 'string' ? r.find(v, text(x), 0) : want(v, 'list').findIndex((y) => r.equal(y, x)); return i < 0 ? null : typeof v === 'string' ? [...v.slice(0, i)].length : i; },
   replace: (r, s, a, b) => {
     text(b);
-    const times = text(a) === '' ? text(s).length + 1 : text(s).split(a).length - 1;
+    let times = 0;
+    if (text(a) === '') times = text(s).length + 1;
+    else for (let at = 0; (at = r.find(text(s), a, at)) >= 0; at += a.length) { r.tick(); times++; }
+    if (times === 0) return s;
+    r.alloc(times);
     if (s.length + times * (b.length - a.length) > MAX_TEXT) tooBig(); // known before doing the work
-    return r.sized(s.replaceAll(a, () => b));
+    if (a.length < 32) return r.sized(s.replaceAll(a, () => b)); // too short to be slow
+    const out = []; let from = 0;
+    for (let at; (at = r.find(s, a, from)) >= 0; from = at + a.length) { r.tick(); out.push(s.slice(from, at)); }
+    out.push(s.slice(from));
+    return r.sized(out.join(b));
   },
   trim: (r, s) => text(s).trim(),
   upper: (r, s) => text(s).toUpperCase(),
@@ -542,7 +595,7 @@ const BUILTIN = {
   power: (r, a, b) => safe(want(a, 'number') ** want(b, 'number')),
   abs: (r, n) => Math.abs(want(n, 'number')),
   to_json: (r, v) => toJson(r, v),
-  from_json: (r, s) => { let v; try { v = JSON.parse(text(s)); } catch (e) { if (e instanceof SyntaxError) throw new FidelError('json'); throw e; } return fromJson(v); },
+  from_json: (r, s) => { roomForJson(r, text(s)); let v; try { v = JSON.parse(s); } catch (e) { if (e instanceof SyntaxError) throw new FidelError('json'); throw e; } return fromJson(r, v); },
   now: () => Math.floor(Date.now() / 1000),
   ethiopian_date: (r, t) => ethiopianDate(t === undefined ? Date.now() / 1000 : want(t, 'number')),
   arguments: (r) => [...r.args],
@@ -558,13 +611,13 @@ const BUILTIN = {
   unlock: (r, v, pw) => pqc.unlock(text(v), bytes(pw)).toString(),
   secret: (r, v) => new Secret(text(v)),
   reveal: (r, v) => want(v, 'secret').reveal(),
-  save_keys: (r, k, pw) => pqc.lock(want(k, 'keys').export(), bytes(pw)),
-  load_keys: (r, v, pw) => pqc.importKeys(pqc.unlock(text(v), bytes(pw))),
-  read_file: (r, f) => r.file(f, (p) => { if (fs.statSync(p).size > MAX_TEXT) tooBig(); return r.sized(fs.readFileSync(p, 'utf8')); }),
+  save_keys: (r, k, pw) => pqc.lock(want(k, 'keys').export(), bytes(pw), 'keys'),
+  load_keys: (r, v, pw) => pqc.importKeys(pqc.unlock(text(v), bytes(pw), 'keys')),
+  read_file: (r, f) => r.file(f, (p) => withFile(p, fs.constants.O_RDONLY, (fd) => { if (fs.fstatSync(fd).size > MAX_TEXT) tooBig(); return r.sized(fs.readFileSync(fd, 'utf8')); })),
   serve: (r, port, f) => r.serve(port, f),
   reply: (r, status, body, type) => makeReply(whole(status), body, type),
   fetch: (r, url, o) => r.fetch(url, o),
   parse_form: (r, s) => new Map(new URLSearchParams(text(s))),
   escape_html: (r, v) => r.sized(r.show(v).replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`)),
-  write_file: (r, f, v) => r.file(f, (p) => fs.writeFileSync(p, text(v))),
+  write_file: (r, f, v) => r.file(f, (p) => { text(v); withFile(p, fs.constants.O_WRONLY | fs.constants.O_CREAT, (fd) => { fs.ftruncateSync(fd); fs.writeFileSync(fd, v); }); }),
 };

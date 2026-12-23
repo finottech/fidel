@@ -190,7 +190,7 @@ Each is paired with a classic algorithm, so an attacker has to break both.
 **Not protected**
 - Public websites still prove who they are with classic certificates, because browsers and certificate authorities do not support post-quantum ones yet. Traffic recorded today stays private, but a future quantum computer could impersonate such a site. Fidel's own `fidel cert` certificates (without `--browser`) do not have this gap.
 - The server has no login system or per-visitor rate limit, so put a public site behind a service that handles floods.
-- No outside expert has audited this. Get an audit before using it for money, health or other people's private data.
+- No outside expert has audited this. The guide for one is in [docs/AUDIT.md](docs/AUDIT.md), and [SECURITY.md](SECURITY.md) says how to report a problem. Get an audit before using it for money, health or other people's private data.
 - "Post-quantum" means no efficient quantum attack is publicly known. Nobody has a mathematical proof of that for any practical system.
 - A virus on your computer, a weak password or a stolen unlocked key defeats any encryption. Secrets are not wiped from memory.
 - `encrypt` hides a message but does not prove who sent it. Use `sign` as well.
@@ -204,7 +204,7 @@ Each is paired with a classic algorithm, so an attacker has to break both.
 3. **Done:** web server and client that only accept post-quantum TLS
 4. **Done:** compiler, with time and memory limits
 5. **Done:** editor extension, formatter, mistake checker, signed packages, debugger
-6. Next: an independent security audit, then version 1.0
+6. Next: an independent security audit, then version 1.0. **Done:** self-review, fixes, and the guide for the auditor
 
 ## Every word
 

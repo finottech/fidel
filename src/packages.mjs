@@ -26,11 +26,12 @@ const fail = (en, am) => { throw new FidelError('package', [en, am]); };
 const broken = (what) => fail(`this package is damaged or not a real Fidel package (${what})`, `ጥቅሉ ተበላሽቷል ወይም ትክክለኛ የፊደል ጥቅል አይደለም (${what})`);
 
 // Names use one alphabet only, so a look-alike name cannot be made by mixing letters.
+const UNASSIGNED = /\p{Cn}/u; // code points with no letter, which show as empty boxes
 const AM = '\u1200-\u135a';
 const NAME = new RegExp(`^(?:[a-z][a-z0-9-]{0,49}|[${AM}][${AM}_]{0,49})$`);
-export const isPackageName = (s) => NAME.test(s);
+export const isPackageName = (s) => NAME.test(s) && !UNASSIGNED.test(s);
 const FILE = new RegExp(`^(?:[A-Za-z0-9_${AM}-]{1,60}/){0,5}[A-Za-z0-9_${AM}-]{1,60}\\.(?:fidel|md)$`);
-const CONTROL = /[\u0000-\u001f\u007f-\u009f\u061c\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/;
+const CONTROL = /[\p{C}\u2028\u2029\u034f\u115f\u1160\u3164\uffa0]/u;
 
 const version = (v) => { const m = /^(\d{1,6})\.(\d{1,6})\.(\d{1,6})$/.exec(v); return m && [Number(m[1]), Number(m[2]), Number(m[3])]; };
 const compare = (a, b) => { const x = version(a), y = version(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
@@ -58,7 +59,7 @@ function checkManifest(text) {
   const names = Object.keys(m.files);
   if (!Object.hasOwn(m.files, MAIN) || names.length > MAX_FILES) broken('files');
   if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) broken('file names');
-  for (const [n, h] of Object.entries(m.files)) if (!FILE.test(n) || !/^[0-9a-f]{128}$/.test(h)) broken('files');
+  for (const [n, h] of Object.entries(m.files)) if (!FILE.test(n) || UNASSIGNED.test(n) || !/^[0-9a-f]{128}$/.test(h)) broken('files');
   return m;
 }
 function checkCode(manifest, contents) {
@@ -91,7 +92,7 @@ export function pack(folder, keys) {
       const rel = dir ? `${dir}/${e.name}` : e.name;
       if (rel === INFO) continue;
       if (e.isDirectory() && !e.name.startsWith('.') && rel !== FOLDER) visit(rel);
-      else if (e.isFile() && FILE.test(rel)) contents.set(rel, fs.readFileSync(path.join(folder, rel)));
+      else if (e.isFile() && FILE.test(rel) && !UNASSIGNED.test(rel)) contents.set(rel, fs.readFileSync(path.join(folder, rel)));
       else skipped.push(rel);
     }
   };
