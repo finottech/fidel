@@ -1,0 +1,18 @@
+✔ published values: SHA3-512, AES-256-GCM, Argon2id, X448, Ed448 (15.5445ms)
+﹣ Fidel and Apple's separate implementation agree (FIPS 203, 204, 202, SP 800-56C) (0.1369ms) # needs macOS 26 and Xcode
+✔ keys and signatures the standards forbid are refused (28.416ms)
+✔ passwords follow NIST SP 800-63B-4 (2011.3558ms)
+✔ certificates follow RFC 5280 and RFC 1123 (372.9151ms)
+✔ terminal codes from other people are shown, not obeyed (CWE-150, CWE-117) (146.5012ms)
+✔ TLS: no older version, group or cipher is accepted (RFC 8446, RFC 9325) (735.6362ms)
+✔ malformed and smuggled web requests are dropped (RFC 9112, CWE-444) (3160.3303ms)
+✔ answers carry the OWASP security headers, and cannot be split (3056.3006ms)
+✔ the client refuses certificates that are expired, misused or for another name (RFC 5280, RFC 9525) (1039.5918ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 11215.8181

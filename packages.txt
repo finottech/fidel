@@ -1,0 +1,20 @@
+✔ pack, add, use, update, remove (71.504ms)
+✔ a new author must be agreed to, unless their key was given (53.6237ms)
+✔ any change to a package file is refused (32.789ms)
+✔ a hostile author cannot escape the package folder or hide things (110.9323ms)
+✔ packages have no permissions unless declared and agreed to (174.5335ms)
+✔ every built-in that reaches outside the program needs a permission (0.296ms)
+✔ installed files are checked every time, and hand edits are never thrown away (36.5024ms)
+✔ programs and packages cannot reach around the checks (87.567ms)
+✔ packages that need other packages (71.4299ms)
+✔ names: spellings that sound the same are one package (26.7679ms)
+✔ packing leaves private files out (18.8889ms)
+✔ the whole journey on the command line, in Amharic (2320.3696ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3119.5629

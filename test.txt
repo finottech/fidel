@@ -1,0 +1,24 @@
+✔ core language (15.9163ms)
+✔ classes (2.7643ms)
+✔ mistakes give clear errors, never crashes (359.5115ms)
+✔ Amharic: spelling variants, punctuation, numerals, messages (28.4385ms)
+✔ Amharic mistakes are explained in Amharic only (1.3909ms)
+✔ Ethiopian calendar (1.1625ms)
+✔ every word works in both languages and translation round-trips (5.0032ms)
+✔ source code cannot hide what it does (0.416ms)
+✔ encryption: round trip, wrong key, every kind of tampering (30.66ms)
+✔ signatures: both halves required, purposes separated (14.8413ms)
+✔ locking with a password, and saving keys (913.6394ms)
+✔ secrets do not leak (23.486ms)
+✔ files: off by default, locked to one folder (11.6543ms)
+✔ signed programs: any change to any file is refused (4026.9053ms)
+✔ modules: circles and escapes are refused (566.4932ms)
+✔ all examples run (1429.2204ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7568.0637

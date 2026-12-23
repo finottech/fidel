@@ -1,0 +1,34 @@
+✔ every example in the guide is checked (1.3248ms)
+✔ guide example 1: አሳይ("ሰላም፣ ዓለም!") (200.9269ms)
+✔ guide example 2: # ይህ መስመር ማስታወሻ ነው (222.9743ms)
+✔ guide example 3: ይሁን ስም = "ሳራ" (152.0457ms)
+✔ guide example 4: ይሁን ነጥብ = 10 (151.808ms)
+✔ guide example 5: አሳይ(7 + 3) (169.0404ms)
+✔ guide example 6: ይሁን ደርዘን = ፲፪ (150.037ms)
+✔ guide example 7: ይሁን ዋጋ = 850 (152.148ms)
+✔ guide example 8: ይሁን ስም = ጠይቅ("ስምዎ ማን ነው? ") (158.5774ms)
+✔ guide example 9: ይሁን ዕድሜ = ቁጥር(ጠይቅ("ዕድሜዎ ስንት ነው? ")) (161.2603ms)
+✔ guide example 10: ይሁን ውጤት = ቁጥር(ጠይቅ("የፈተና ውጤት: ")) (151.6093ms)
+✔ guide example 11: ይሁን ዕድሜ = 20 (151.1411ms)
+✔ guide example 12: ለእያንዳንዱ ቁ ውስጥ ክልል(1፣ 6) { (168.8059ms)
+✔ guide example 13: ይሁን ምስጢራዊ = 7 (152.2677ms)
+✔ guide example 14: ይሁን ድምር = 0 (152.6339ms)
+✔ guide example 15: ይሁን ገበያ = ["ሽንኩርት"፣ "ቲማቲም"፣ "ዘይት"] (163.9559ms)
+✔ guide example 16: ይሁን ቁጥሮች = [40፣ 10፣ 30] (159.0924ms)
+✔ guide example 17: ይሁን ስልኮች = {"አልማዝ": "0911000001"፣ "ከበደ": "0911000002"} (152.6941ms)
+✔ guide example 18: ተግባር ከታክስ_ጋር(ዋጋ) { (151.7829ms)
+✔ guide example 19: ተግባር አማካይ(ዝርዝር) { (168.1271ms)
+✔ guide example 20: ተግባር ትልቁ(ሀ፣ ለ) { (152.559ms)
+✔ guide example 21: ይሁን ስም = "ሳራ" (148.209ms)
+✔ guide example 22: ተግባር ቁጥር_ጠይቅ(ጥያቄ) { (154.7917ms)
+✔ guide example 23: ይሁን የይለፍ_ቃል = ምስጢር_ጠይቅ("አዲስ የይለፍ ቃል: ") (442.726ms)
+✔ guide example 24: # የወጪ ማስታወሻ (339.3522ms)
+✔ links inside the guide work (2.9276ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4441.2144

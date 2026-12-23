@@ -1,0 +1,15 @@
+D:\a\fidel\fidel\editor\fidel.vsix
+✔ formatter: known layouts (11.5533ms)
+✔ formatter: random damage to spacing is always repaired the same way (721.1243ms)
+✔ all our own programs are formatted and free of mistakes (376.9355ms)
+✔ format and check commands (618.9204ms)
+✔ extension: complete, and the same code as the language (1.3381ms)
+﹣ colors, with the real editor engine (0.1208ms) # no editor installed
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 1840.3625

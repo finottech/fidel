@@ -1,0 +1,4 @@
+let a = ask("? ")
+let s = ask_secret("secret? ")
+print("<" + a + ">", length(a), reveal(s) == a, length(reveal(s)))
+print("ሰላም")

@@ -1,0 +1,17 @@
+✔ line breaks and characters that some editors hide (5.202ms)
+✔ look-alike names that mix alphabets (1.6557ms)
+✔ text searches made to be slow still obey the time limit (2194.3006ms)
+✔ huge JSON meets the memory limit instead of crashing (504.8344ms)
+✔ unlock cannot open a private-key file, new or old (1742.642ms)
+✔ random at the edge of exact numbers (1.0077ms)
+✔ files: links, pipes and folders are refused, and saving replaces everything (11.0853ms)
+✔ web server: odd reply types, and many large requests at once (1891.9108ms)
+﹣ formats match the audit document (0.347ms) # needs OpenSSL 3.5 or newer
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 20422.3499

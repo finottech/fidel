@@ -1,0 +1,19 @@
+✔ stepping visits the right lines (20.7904ms)
+✔ stops at mistakes nobody handles, with everything still there (166.6297ms)
+✔ debugging does not change what programs do (1898.6777ms)
+✔ looking around: expressions, names, and what they may not do (5310.8683ms)
+✔ secrets stay hidden and huge values stay short (176.0783ms)
+✔ modules, Amharic commands, and limits while paused (985.4313ms)
+✔ debugging generated code still contains no program text (5.3334ms)
+✔ editor: breakpoints, values, stepping, evaluating (230.0199ms)
+✔ editor: pause a busy program, stop it, answer questions, see errors (1437.3496ms)
+✔ editor: messages in the wrong order or damaged never crash it or leave it running (677.0898ms)
+✔ editor: a web server can be paused while it waits for visitors (1114.6945ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12136.6248

@@ -1,0 +1,9 @@
+seed 612753758
+{
+  requests: 1846,
+  answers: 232,
+  certificates: 965,
+  'debugger messages': 4191,
+  'server answers read': 413
+}
+no failures

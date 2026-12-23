@@ -1,0 +1,18 @@
+✔ requests reach the program, in either language (829.731ms)
+✔ program mistakes give a plain 500 and the server keeps running (96.1141ms)
+✔ a visitor cannot tie up the server forever (2133.4298ms)
+✔ hostile requests are refused (71.0455ms)
+✔ server: connections without post-quantum protection cannot be made (34.3763ms)
+✔ client: refuses servers that are not post-quantum, untrusted, or misnamed (1370.4971ms)
+✔ client: permissions, addresses, headers, redirects, timeouts (2472.9532ms)
+✔ serving needs permission and the certificate password (924.5302ms)
+✔ guestbook example escapes what visitors write (417.6948ms)
+✔ packages from a link: post-quantum only, signature still decides (1414.3403ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9894.7695

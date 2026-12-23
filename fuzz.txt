@@ -1,0 +1,10 @@
+seed 612723639
+{
+  'random words': 8357,
+  'damaged programs': 8357,
+  'formatter and translator': 8357,
+  'built-ins with odd values': 8357,
+  'damaged packages': 8357,
+  'damaged ciphertexts and signatures': 8357
+}
+no failures

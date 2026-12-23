@@ -1,0 +1,16 @@
+✔ time limit stops every kind of endless program, and try cannot catch it (5569.385ms)
+✔ memory limit stops programs that hoard, without crashing (8246.5528ms)
+✔ honest programs are not stopped: garbage does not count as use (2738.8242ms)
+✔ limits must be sensible numbers (767.378ms)
+✔ compiled code never contains program text (12.7364ms)
+✔ names follow the same rules as before (4.5733ms)
+✔ errors inside a module name its file and line (153.5474ms)
+✔ printing arrives complete and in order, even before an error (175.6252ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17769.1204
