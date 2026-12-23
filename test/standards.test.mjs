@@ -59,6 +59,7 @@ test('keys and signatures the standards forbid are refused', () => {
   const k = pqc.newKeys(), pub = unpack(raw(k.publicText)), swap = (i, body) => { const l = [...pub]; l[i] = Buffer.concat([l[i].subarray(0, l[i].length - body.length), body]); return 'fidelpub1.' + pack(l).toString('base64url'); };
   for (const [i, bad] of [[0, Buffer.alloc(56)], [0, Buffer.from([1, ...Buffer.alloc(55)])], [1, Buffer.concat([Buffer.alloc(1536, 255), Buffer.alloc(32)])]]) // RFC 7748 6.2, FIPS 203 7.2
     assert.throws(() => pqc.encrypt(Buffer.from('x'), swap(i, bad)), `key part ${i}`);
+  for (const i of [0, 1, 2, 3]) for (const end of [Buffer.alloc(1), Buffer.from('extra')]) { const l = [...pub]; l[i] = Buffer.concat([l[i], end]); const text = 'fidelpub1.' + pack(l).toString('base64url'); assert.throws(() => pqc.encrypt(Buffer.from('x'), text), { code: 'badkey' }); assert.throws(() => pqc.verify(Buffer.from('x'), 'fidelsig1.', text), { code: 'badkey' }); } // OpenSSL ignores such extra bytes
   const [ed, ml] = unpack(raw(pqc.sign(Buffer.from('x'), k))), L = 0x3fffffffffffffffffffffffffffffffffffffffffffffffffffffff7cca23e9c44edb49aed63690216cc2728dc58f552378c292ab5844f3n;
   let S = BigInt('0x' + Buffer.from(ed.subarray(57)).reverse().toString('hex')) + L; const other = Buffer.from(ed); for (let i = 57; i < 114; i++) { other[i] = Number(S & 255n); S >>= 8n; }
   const sig = (...l) => 'fidelsig1.' + pack(l).toString('base64url'), valid = (s) => pqc.verify(Buffer.from('x'), s, k.publicText);

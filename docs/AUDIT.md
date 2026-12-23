@@ -129,6 +129,7 @@ This is a self-check, **not a certification**.
 | FIPS 202, RFC 7748, RFC 8032, RFC 9106, GCM test case 14 | Published example values | Match |
 | SP 800-38D | Every AES-GCM key is used once, with a random 96-bit nonce and full 128-bit tag | Meets |
 | SP 800-56C | ML-KEM secret first, context bound into the key, intermediate secrets destroyed | Follows; please confirm |
+| Wycheproof (commit `cb2308fa`) | 1,676 tests of known mistakes in ML-KEM-1024, ML-DSA-87, X448, Ed448, AES-256-GCM and HKDF-SHA-384 | All correct |
 | RFC 9106 | Argon2id with the second recommended setting (64 MB, 3 passes, 4 lanes) | Meets |
 | SP 800-63B-4 | Length, blocklist, no composition rules, Unicode accepted | Mostly: the blocklist is very small, and Unicode is not normalized |
 | RFC 8446, RFC 9325 | Older versions, classic-only groups and weaker ciphers | Refused |
@@ -140,7 +141,7 @@ This is a self-check, **not a certification**.
 **Not met, or not checked:**
 
 - **FIPS 140-3:** this needs a validated cryptographic module and a paid laboratory. X448 and Argon2id are not FIPS-approved.
-- **NIST ACVP and Wycheproof:** these large official test collections have not been run.
+- **NIST ACVP:** this official test collection has not been run. Wycheproof has, but the runner calls OpenSSL the way `src/pqc.mjs` does, so it mostly tests the building blocks and not how Fidel combines them. Post-quantum public keys do go through Fidel's own functions: OpenSSL alone accepted 11 keys with extra bytes at the end, and Fidel refuses them. Node cannot take the random input for ML-KEM encryption, so there the runner only checks that good keys work and bad ones are refused.
 - **NIST SSDF and SLSA:** there are no signed releases, no protected build and no second reviewer.
 - **CNSA 2.0:** the algorithms match for encryption and signatures (ML-KEM-1024, ML-DSA-87, AES-256), but TLS also allows X25519MLKEM768, which browsers use.
 
@@ -164,6 +165,7 @@ node --test test/*.test.mjs   # everything, takes a minute or two
 node test/fuzz.mjs 60         # 60 seconds of random and damaged input
 node test/fuzz.mjs 60 11      # the same, repeatable from seed 11
 node test/fuzz-net.mjs 60     # the parts that listen or write binary formats
+node test/wycheproof.mjs <folder>   # needs the test files from github.com/C2SP/wycheproof
 ```
 
 `fuzz.mjs` covers the parser, compiler, formatter, translator, most built-ins, packages, ciphertexts and signatures. It allows only clean Fidel errors. `fuzz-net.mjs` covers the web server, the web client, the certificate encoder and the debugger protocol.
