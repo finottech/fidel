@@ -4,6 +4,7 @@
   "description": "Colors, formatting, mistake checking, word help and debugging for the Fidel language, in Amharic and English",
   "version": "0.6.0",
   "publisher": "fidel",
+  "license": "Apache-2.0",
   "engines": {
     "vscode": "^1.85.0"
   },

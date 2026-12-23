@@ -206,6 +206,10 @@ Each is paired with a classic algorithm, so an attacker has to break both.
 5. **Done:** editor extension, formatter, mistake checker, signed packages, debugger
 6. Next: an independent security audit, then version 1.0. **Done:** self-review, checks against published standards, fixes, and the guide for the auditor
 
+## License
+
+Fidel is free to use, change and share under the [Apache License 2.0](LICENSE). It comes with no warranty.
+
 ## Every word
 
 To change a word or add another language, edit [src/languages.mjs](src/languages.mjs).
