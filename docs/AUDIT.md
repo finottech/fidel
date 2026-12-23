@@ -147,11 +147,20 @@ This is a self-check, **not a certification**.
 
 ## The one-file program
 
-`standalone/bundle.mjs` joins the source files into one, and `standalone/build.mjs` puts it inside the official Node.js program. The build accepts only a file with the published SHA-256. `NODE_OPTIONS` is ignored by the result. The tests can run against it: `FIDEL_TEST_PROGRAM=standalone/out/fidel node --test test/*.test.mjs`.
+`standalone/bundle.mjs` joins the source files into one, and `standalone/build.mjs` puts it inside the official Node.js program. The build accepts only a file with the published SHA-256. `NODE_OPTIONS` is ignored by the result. The tests can run against it: `FIDEL_TEST_PROGRAM=standalone/out/fidel-mac-apple-chip/fidel node --test test/*.test.mjs`.
 
-- It is not signed by an identified developer, so macOS warns people who download it.
+- It is not signed by an identified developer, so macOS and Windows warn people who download it. The Windows build removes the signature of Node.js, which would no longer be true.
 - The OpenSSL inside is as old as the build. It must be rebuilt for every Node.js security release.
-- The build has not been checked for being reproducible.
+- The Windows program comes out byte for byte the same on a Mac and on Windows. The Mac program has not been compared between computers.
+
+## Windows
+
+`src/windows.mjs` holds what is different there. `.github/workflows/windows.yml` builds the program on a Windows computer and runs the tests, only when the branch `windows-test` is pushed.
+
+- File names that reach other computers (`\\server\share`), drives, hidden streams or devices (`NUL`) are refused before the disk is touched, because only looking at a network path can send the user's login to that server.
+- Key files are locked to their owner with `icacls`. An administrator can still take them over, as on any system. They are also encrypted.
+- Windows has no `O_NOFOLLOW`. A program running as the same user could swap a file for a link between the check and the opening.
+- The time limit message is in English there, because the thread that prints it cannot show Amharic.
 
 ## Known limits, not fixed
 

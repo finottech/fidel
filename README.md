@@ -16,18 +16,21 @@ node --test test/*.test.mjs test/test.mjs # run the tests
 | | One program | With Node.js |
 |---|---|---|
 | Needs | Nothing else | Node.js 24.7 or newer |
-| Works on | Macs with an Apple chip, for now | Macs. Linux should work too, but has not been tested |
-| Size | About 140 MB (42 MB as a zip) | Under 1 MB |
+| Works on | Macs with an Apple chip, and 64-bit Windows | Macs and Windows. Linux should work too, but has not been tested |
+| Size | About 140 MB on a Mac, 96 MB on Windows | Under 1 MB |
 | Good for | Using Fidel | Changing Fidel itself, or running it on servers |
-| Start it with | `fidel program.fidel` | `./fidel program.fidel` |
+| Start it with | `./fidel program.fidel`, or `.\fidel.exe program.fidel` on Windows | `./fidel program.fidel`, or `.\fidel.cmd program.fidel` on Windows |
 
 Both are made from the same code and pass the same tests.
 
-To build the one program, download `node-v26.13.1-darwin-arm64.tar.xz` from [nodejs.org](https://nodejs.org/dist/v26.13.1/) and run:
+To build the one program, download `node-v26.13.1-darwin-arm64.tar.xz` (Mac) or `node-v26.13.1-win-x64.zip` (Windows) from [nodejs.org](https://nodejs.org/dist/v26.13.1/) and run one of these:
 
 ```sh
-node standalone/build.mjs node-v26.13.1-darwin-arm64.tar.xz   # makes standalone/out/fidel
+node standalone/build.mjs node-v26.13.1-darwin-arm64.tar.xz   # makes standalone/out/fidel-mac-apple-chip/fidel
+node standalone/build.mjs node-v26.13.1-win-x64.zip           # makes standalone/out/fidel-windows/fidel.exe
 ```
+
+The Windows program can also be built on a Mac, with Node.js 26.13.1 from nodejs.org (the one from Homebrew cannot do it).
 
 It carries its own copy of Node.js and OpenSSL, which **does not update itself**. When Node.js publishes a security fix, build and share a new version.
 
