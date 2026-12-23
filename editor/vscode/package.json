@@ -1,0 +1,196 @@
+{
+  "name": "fidel",
+  "displayName": "ፊደል · Fidel",
+  "description": "Colors, formatting, mistake checking, word help and debugging for the Fidel language, in Amharic and English",
+  "version": "0.6.0",
+  "publisher": "fidel",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters",
+    "Debuggers"
+  ],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onDebugResolve:fidel",
+    "onDebugDynamicConfigurations:fidel"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Programs cannot be run or debugged until you trust the folder."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "fidel",
+        "aliases": [
+          "ፊደል · Fidel",
+          "Fidel"
+        ],
+        "extensions": [
+          ".fidel"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "fidel",
+        "scopeName": "source.fidel",
+        "path": "./fidel.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[fidel]": {
+        "editor.formatOnSave": true,
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+      }
+    },
+    "configuration": {
+      "title": "Fidel",
+      "properties": {
+        "fidel.words": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "am",
+            "en"
+          ],
+          "default": "auto",
+          "description": "Language of suggested words. \"auto\" follows the language the file is written in."
+        },
+        "fidel.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Where the fidel program is. Fidel asks the first time you run a file."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "fidel.run",
+        "title": "Fidel: Run this file · አሂድ",
+        "icon": "$(play)"
+      },
+      {
+        "command": "fidel.debug",
+        "title": "Fidel: Debug this file · ፈትሽ",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "fidel.toAmharic",
+        "title": "Fidel: Translate to Amharic · ወደ አማርኛ ተርጉም"
+      },
+      {
+        "command": "fidel.toEnglish",
+        "title": "Fidel: Translate to English · ወደ እንግሊዝኛ ተርጉም"
+      }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "fidel.run",
+          "when": "resourceLangId == fidel && isWorkspaceTrusted"
+        },
+        {
+          "command": "fidel.debug",
+          "when": "resourceLangId == fidel && isWorkspaceTrusted"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "fidel.run",
+          "when": "editorLangId == fidel && isWorkspaceTrusted"
+        },
+        {
+          "command": "fidel.debug",
+          "when": "editorLangId == fidel && isWorkspaceTrusted"
+        },
+        {
+          "command": "fidel.toAmharic",
+          "when": "editorLangId == fidel"
+        },
+        {
+          "command": "fidel.toEnglish",
+          "when": "editorLangId == fidel"
+        }
+      ]
+    },
+    "breakpoints": [
+      {
+        "language": "fidel"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "fidel",
+        "label": "ፊደል · Fidel",
+        "languages": [
+          "fidel"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [
+              "program"
+            ],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The program to debug.",
+                "default": "${file}"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "What the program gets from arguments().",
+                "default": []
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Permissions and limits, as in the terminal, for example [\"--allow-files\", \"data\"].",
+                "default": []
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "description": "Pause at the first line.",
+                "default": false
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "fidel",
+            "request": "launch",
+            "name": "Fidel",
+            "program": "${file}"
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "Fidel: this file",
+            "description": "Debug the open Fidel program",
+            "body": {
+              "type": "fidel",
+              "request": "launch",
+              "name": "Fidel",
+              "program": "^\"\\${file}\"",
+              "options": []
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

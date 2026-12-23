@@ -1,0 +1,11 @@
+class Counter(value) {
+    fn add(n) { self.value += n }
+}
+let c = Counter(0)
+for i in range(1000000) { c.add(i % 7) }
+let words = {}
+for i in range(300000) {
+    let k = "w" + i % 1000
+    if has(words, k) { words[k] += 1 } else { words[k] = 1 }
+}
+print(c.value, length(words), words.w7)

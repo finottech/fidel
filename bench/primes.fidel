@@ -1,0 +1,17 @@
+let limit = 1000000
+let marks = []
+for i in range(limit + 1) { push(marks, true) }
+let count = 0
+let i = 2
+while i <= limit {
+    if marks[i] {
+        count += 1
+        let j = i * i
+        while j <= limit {
+            marks[j] = false
+            j += i
+        }
+    }
+    i += 1
+}
+print(count)

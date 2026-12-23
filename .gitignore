@@ -1,0 +1,10 @@
+# Private keys: never upload these
+*.key
+*.pem
+.env*
+
+# Made on your own computer
+*.crt
+*.fidelpkg
+.DS_Store
+node_modules/

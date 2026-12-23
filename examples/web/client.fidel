@@ -1,0 +1,5 @@
+# Reads the guestbook, then checks a public site over post-quantum encryption
+let base = "https://localhost:8443"
+fetch(base + "/ጻፍ", {body: "name=Almaz&text=Hello", headers: {"content-type": "application/x-www-form-urlencoded"}})
+let answer = fetch(base + "/api")
+print(answer.status, from_json(answer.body))

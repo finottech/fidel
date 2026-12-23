@@ -1,0 +1,30 @@
+# የእንግዶች መዝገብ፦ ከኳንተም ኮምፒውተር የተጠበቀ ድረ ገጽ
+ይሁን መልእክቶች = []
+
+ተግባር ገጽ() {
+    ይሁን ዝርዝር = አጣምር(ለውጥ(ገልብጥ(መልእክቶች)፣ ተግባር(መ) {
+        መልስ "<li><b>" + ኤችቲኤምኤል_ጠብቅ(መ.ስም) + "</b>፦ " + ኤችቲኤምኤል_ጠብቅ(መ.ቃል) + "</li>"
+    }))
+    መልስ "<!doctype html><html lang=am><meta charset=utf-8><meta name=viewport content='width=device-width'>" +
+        "<title>የእንግዶች መዝገብ</title><style>body{font:18px sans-serif;max-width:34rem;margin:3rem auto;padding:0 1rem}" +
+        "input,button{font:inherit;padding:.5rem;margin:.25rem 0;width:100%;box-sizing:border-box}</style>" +
+        "<h1>የእንግዶች መዝገብ</h1><form method=post action=/ጻፍ>" +
+        "<label>ስም <input name=name required maxlength=60></label>" +
+        "<label>መልእክት <input name=text required maxlength=500></label><button>ላክ</button></form>" +
+        "<ul>" + ዝርዝር + "</ul>"
+}
+
+አገልግል(8443፣ ተግባር(ጥያቄ) {
+    ከሆነ ጥያቄ.ዘዴ == "GET" እና ጥያቄ.መንገድ == "/" { መልስ ምላሽ(200፣ ገጽ()፣ "html") }
+    ከሆነ ጥያቄ.ዘዴ == "GET" እና ጥያቄ.መንገድ == "/api" { መልስ መልእክቶች }
+    ከሆነ ጥያቄ.ዘዴ == "POST" እና ጥያቄ.መንገድ == "/ጻፍ" {
+        ይሁን ቅ = ቅጽ_አንብብ(ጥያቄ.ይዘት)
+        ከሆነ አይደለም (አለው(ቅ፣ "name") እና አለው(ቅ፣ "text")) { መልስ ምላሽ(400፣ "ስም እና መልእክት ያስፈልጋል") }
+        ጨምር(መልእክቶች፣ {ስም: ቁረጥ(ቅ.name፣ 0፣ 60)፣ ቃል: ቁረጥ(ቅ.text፣ 0፣ 500)})
+        ከሆነ ርዝመት(መልእክቶች) > 100 { አስወግድ(መልእክቶች፣ 0) }
+        ይሁን ም = ምላሽ(303)
+        ም.ራስጌዎች["location"] = "/"
+        መልስ ም
+    }
+    መልስ ምላሽ(404፣ "ገጹ አልተገኘም")
+})

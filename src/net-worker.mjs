@@ -1,0 +1,93 @@
+// Does the network work on its own thread, so Fidel programs can stay simple and sequential.
+import { workerData } from 'node:worker_threads';
+import https from 'node:https';
+import tls from 'node:tls';
+import { TLS_POLICY, GROUPS } from './tls-policy.mjs';
+
+const { port, signal } = workerData;
+const flag = new Int32Array(signal);
+const send = (m) => { port.postMessage(m); Atomics.add(flag, 0, 1); Atomics.notify(flag, 0); };
+process.on('uncaughtException', (e) => send({ fatal: e.code ?? e.message }));
+
+const MAX_REQUEST = 1024 * 1024, MAX_RESPONSE = 10 * 1024 * 1024, MAX_WAITING = 256;
+const SAFE_HEADERS = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'no-referrer',
+  'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+};
+
+function readBody(stream, max, done) {
+  const parts = []; let size = 0, over = false;
+  stream.on('data', (d) => {
+    if (over) return;
+    size += d.length;
+    if (size > max) { over = true; parts.length = 0; done(null); } else parts.push(d);
+  });
+  stream.on('end', () => over || done(Buffer.concat(parts).toString()));
+}
+
+const waiting = new Map();
+let nextId = 0;
+function serve({ host, portNumber, cert, key }) {
+  const server = https.createServer({ ...TLS_POLICY, cert, key, maxHeaderSize: 16384, headersTimeout: 10000, requestTimeout: 30000, handshakeTimeout: 10000 }, (req, res) => {
+    const plain = (code, close) => { if (!res.headersSent) res.writeHead(code, { 'content-type': 'text/plain', ...(close && { connection: 'close' }) }); res.end(); };
+    // Browsers label requests made by other websites. Those may read pages, never change things.
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && ['cross-site', 'same-site'].includes(req.headers['sec-fetch-site'])) return plain(403, true);
+    readBody(req, MAX_REQUEST, (body) => {
+      if (body === null) return plain(413, true);
+      if (waiting.size >= MAX_WAITING) return plain(503);
+      const [rawPath, ...q] = req.url.split('?');
+      let path;
+      try { path = decodeURIComponent(rawPath); } catch { return plain(400); }
+      const id = nextId++;
+      waiting.set(id, res);
+      res.on('close', () => waiting.delete(id));
+      send({ request: { id, method: req.method, path, query: [...new URLSearchParams(q.join('?'))], headers: Object.entries(req.headers), body } });
+    });
+  });
+  server.maxConnections = 1000;
+  server.on('tlsClientError', (e, socket) => socket.destroy());
+  server.on('clientError', (e, socket) => socket.destroy());
+  server.on('error', (e) => send({ error: e.code ?? e.message }));
+  server.listen(portNumber, host, () => send({ listening: true }));
+}
+function respond({ id, status, headers, body }) {
+  const res = waiting.get(id);
+  waiting.delete(id);
+  if (!res || res.destroyed) return;
+  try {
+    for (const [k, v] of Object.entries(SAFE_HEADERS)) res.setHeader(k, v);
+    for (const [k, v] of headers) res.setHeader(k, v);
+    res.statusCode = status;
+    res.end(body);
+  } catch { // an invalid header or status from the program
+    for (const h of res.getHeaderNames()) res.removeHeader(h);
+    res.statusCode = 500; res.end();
+  }
+}
+
+function fetchUrl({ url, method, headers, body, trust, timeout }) {
+  let finished = false;
+  const done = (m) => { if (!finished) { finished = true; clearTimeout(timer); send(m); } };
+  let req;
+  const timer = setTimeout(() => { done({ error: 'TIMEOUT' }); req?.destroy(); }, timeout);
+  try {
+    req = https.request(url, {
+      ...TLS_POLICY, method, headers: Object.fromEntries(headers), agent: false, rejectUnauthorized: true,
+      ca: trust ? [...tls.rootCertificates, trust] : undefined,
+    }, (res) => {
+      // The policy already guarantees this; check what was really negotiated anyway.
+      if (!GROUPS.includes(res.socket.getEphemeralKeyInfo()?.name)) { done({ error: 'NOT_POST_QUANTUM' }); return req.destroy(); }
+      res.on('error', (e) => done({ error: e.code ?? 'CLOSED' }));
+      readBody(res, MAX_RESPONSE, (text) => {
+        if (text === null) { done({ error: 'TOO_LARGE' }); return req.destroy(); }
+        done({ response: { status: res.statusCode, headers: Object.entries(res.headers), body: text } });
+      });
+    });
+    req.on('error', (e) => done({ error: /handshake|protocol version|no suitable|insufficient/i.test(e.message) ? 'NOT_POST_QUANTUM' : e.code ?? e.message }));
+    req.end(body);
+  } catch (e) { done({ error: e.code ?? e.message }); }
+}
+
+port.on('message', (m) => ({ serve, respond, fetchUrl })[m.do](m));

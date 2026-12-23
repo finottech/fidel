@@ -1,0 +1,14 @@
+# A first program in English
+let name = "world"
+print("Hello, " + name + "!")
+
+fn total(items) {
+    return reduce(items, 0, fn(sum, x) { return sum + x })
+}
+
+let prices = [12, 25, 100]
+print("Total:", total(prices), "in Ge'ez numerals:", geez(total(prices)))
+
+for p in sort(prices, fn(x) { return -x }) {
+    if p >= 25 { print(p, "is large") } else { print(p, "is small") }
+}
