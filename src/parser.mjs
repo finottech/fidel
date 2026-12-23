@@ -12,7 +12,7 @@ export function parse(src, { self = false } = {}) {
   const is = (v, type = 'op') => { const t = peek(); return t.type === type && t.value === v; };
   const take = () => { const t = peek(); if (t.type !== 'eof') p++; return t; };
   const eat = (v, type) => (is(v, type) ? take() : null);
-  const show = (t) => (t.value === '\n' ? 'end of line' : `'${t.raw ?? t.value}'`);
+  const show = (t) => (t.value === '\n' ? 'end of line' : t.type === 'eof' ? 'end of program' : `'${t.raw ?? t.value}'`);
   const fail = (want) => { const t = peek(); const e = new FidelError('expected', [want, show(t)], t.line); e.incomplete = t.type === 'eof'; throw e; };
   const need = (v, type) => eat(v, type) || fail(`'${v}'`);
   const lines = () => { while (is('\n') || is(';')) p++; };

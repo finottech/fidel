@@ -146,6 +146,11 @@ const TYPES = {
 export const typeName = (t, lang) => (lang === 'am' ? TYPES[t] : t);
 
 const T = (x, l) => typeName(x, l);
+// What the parser names in "expected … but found …": a phrase, or a word of the language in quotes.
+const PHRASES = { 'end of line': 'የመስመር መጨረሻ', 'end of program': 'የፕሮግራሙ መጨረሻ', 'a name': 'ስም', 'a value': 'ዋጋ', 'a key': 'መለያ', 'a file name in quotes': 'በጥቅስ ውስጥ ያለ የፋይል ስም' };
+const inAmharic = (s) => PHRASES[s] ?? s.replace(/^'(\w+)'$/, (all, w) => (Object.hasOwn(KEYWORDS, w) ? `'${KEYWORDS[w][1]}'` : all));
+const REASONS = { ENOENT: ['not found', 'አልተገኘም'], EACCES: ['no permission', 'ፈቃድ የለም'], EPERM: ['no permission', 'ፈቃድ የለም'], EISDIR: ['it is a folder', 'ማህደር ነው'] };
+export const reason = (code, lang) => REASONS[code]?.[lang === 'am' ? 1 : 0] ?? code;
 const MESSAGES = {
   char: [(c) => `unexpected character ${c}`, (c) => `ያልተጠበቀ ምልክት ${c}`],
   hidden: [(c) => `hidden or direction-changing character ${c} is not allowed in source code`, (c) => `ድብቅ ምልክት ${c} በኮድ ውስጥ አይፈቀድም`],
@@ -153,7 +158,7 @@ const MESSAGES = {
   string: [() => `text is missing its closing quote`, () => `ጽሑፉ የመዝጊያ ጥቅስ የለውም`],
   escape: [(c) => `unknown escape \\${c}`, (c) => `ያልታወቀ ምልክት \\${c}`],
   numeral: [(n) => `invalid number ${n}`, (n) => `ትክክል ያልሆነ ቁጥር ${n}`],
-  expected: [(a, b) => `expected ${a} but found ${b}`, (a, b) => `${a} ይጠበቅ ነበር፣ የተገኘው ${b} ነው`],
+  expected: [(a, b) => `expected ${a} but found ${b}`, (a, b) => `${inAmharic(a)} ይጠበቅ ነበር፣ የተገኘው ${b.startsWith("'") ? b : inAmharic(b)} ነው`],
   reserved: [(n) => `'${n}' is a built-in name and cannot be redefined`, (n) => `'${n}' የቋንቋው ቃል ስለሆነ እንደገና ሊሰየም አይችልም`],
   outside: [(n) => `'${n}' cannot be used here`, (n) => `'${n}' እዚህ ቦታ መጠቀም አይቻልም`],
   assign: [() => `cannot assign to this`, () => `ለዚህ ዋጋ መስጠት አይቻልም`],
@@ -190,7 +195,7 @@ const MESSAGES = {
   password: [() => `the password cannot be empty`, () => `የይለፍ ቃሉ ባዶ መሆን አይችልም`],
   files: [() => `file access is off; run with --allow-files <folder>`, () => `ፋይል መጠቀም አልተፈቀደም፤ በ --allow-files <ማህደር> ያሂዱ`],
   path: [(p) => `'${p}' is outside the allowed folder`, (p) => `'${p}' ከተፈቀደው ማህደር ውጭ ነው`],
-  io: [(p, c) => `cannot access file '${p}' (${c})`, (p, c) => `ፋይል '${p}' መጠቀም አልተቻለም (${c})`],
+  io: [(p, c) => `cannot access file '${p}' (${reason(c, 'en')})`, (p, c) => `ፋይል '${p}' መጠቀም አልተቻለም (${reason(c, 'am')})`],
   signature: [() => `REFUSED: this program is not validly signed by the trusted key`, () => `ተከልክሏል፦ ይህ ፕሮግራም በታመነው ቁልፍ በትክክል አልተፈረመም`],
 };
 

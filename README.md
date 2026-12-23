@@ -11,6 +11,8 @@ Use it as one program that needs nothing else, or with Node.js 24.7 or newer.
 node --test test/*.test.mjs test/test.mjs # run the tests
 ```
 
+**ኮድ ለመጀመሪያ ጊዜ እየጻፉ ነው?** [በአማርኛ የተዘጋጀው መመሪያ](docs/guide.am.md) ከመጀመሪያው ይጀምራል። (New to coding? The beginner's guide is in Amharic.)
+
 ## Two ways to use Fidel
 
 | | One program | With Node.js |

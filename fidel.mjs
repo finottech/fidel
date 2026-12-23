@@ -10,7 +10,7 @@ import { detect, translate } from './src/lexer.mjs';
 import { NEEDS, Project, create, fingerprint, isPackageName, pack } from './src/packages.mjs';
 import { load, manifest } from './src/loader.mjs';
 import { Interpreter, readLine, readSecret, watchdog, writeOut } from './src/interpreter.mjs';
-import { FidelError, plain } from './src/languages.mjs';
+import { FidelError, plain, reason } from './src/languages.mjs';
 import { Debugger } from './src/debugger.mjs';
 import { TerminalUI } from './src/debug-terminal.mjs';
 import { EditorUI } from './src/debug-editor.mjs';
@@ -171,7 +171,7 @@ try {
   }
 } catch (e) {
   if (e instanceof FidelError) quit((e.file ? e.file + ': ' : '') + e.format(lang));
-  if (e.code && e.path) quit(`${e.path}: ${e.code}`);
+  if (e.code && e.path) quit(`${e.path}: ${[...new Set([reason(e.code, 'en'), reason(e.code, 'am')])].join(' · ')}`);
   throw e;
 }
 

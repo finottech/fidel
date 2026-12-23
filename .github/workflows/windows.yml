@@ -24,7 +24,7 @@ jobs:
           $exe = "$PWD\standalone\out\fidel-windows\fidel.exe"; $env:FIDEL_TEST_PROGRAM = $exe
           (Get-FileHash $exe).Hash | Out-File results/sha256.txt
           node --test --test-timeout=60000 test/test.mjs *> results/test.txt
-          foreach ($t in 'limits','network','editor','packages','debug','audit','standards') { node --test --test-timeout=60000 "test/$t.test.mjs" *> "results/$t.txt" }
+          foreach ($t in 'guide','limits','network','editor','packages','debug','audit','standards') { node --test --test-timeout=60000 "test/$t.test.mjs" *> "results/$t.txt" }
           node test/fuzz.mjs 30 *> results/fuzz.txt
           node test/fuzz-net.mjs 30 *> results/fuzz-net.txt
           Start-Process powershell -Wait -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','test\windows-console.ps1',"`"$exe`"","`"$PWD\results`""

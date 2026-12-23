@@ -51,6 +51,10 @@ test('Amharic: spelling variants, punctuation, numerals, messages', () => {
   fails('print(፩፪)', 'numeral');
   try { run('ግን', { lang: 'am' }); assert.fail(); } catch (e) { assert.equal(e.format('am'), "ስህተት (መስመር 1): 'ግን' አልተሰየመም"); }
 });
+test('Amharic mistakes are explained in Amharic only', () => {
+  for (const s of ['አሳይ(1) አሳይ(2)', 'ለእያንዳንዱ ሀ ከ {', 'አሳይ(', 'ተጠቀም 5', 'ተጠቀም "a"', 'ይሁን = 5', '{5: 1}', 'ሀ.', 'ከሆነ እውነት {', 'ይሁን ሀ', 'ይሁን ሀ = )', 'ክፍል', 'ሞክር { }', '"ሀ'])
+    assert.throws(() => run(s, { lang: 'am' }), (e) => { assert.doesNotMatch(e.format('am'), /[a-z]/i); return true; });
+});
 test('Ethiopian calendar', () => {
   const d = (s) => ethiopianDate(Date.parse(s) / 1000);
   assert.deepEqual(d('2026-12-23T12:00Z'), [2019, 4, 14]);
@@ -145,7 +149,7 @@ test('modules: circles and escapes are refused', () => {
   const go = (s) => { fs.writeFileSync(path.join(inner, 'm.fidel'), s); return sh([path.join(inner, 'm.fidel')]).stderr; };
   assert.match(go('use "../x.fidel" as x'), /outside/);
   assert.match(go('use "m.fidel" as x'), /circle/);
-  assert.match(go('use "nope.fidel" as x'), /ENOENT/);
+  assert.match(go('use "nope.fidel" as x'), /not found/);
 });
 test('all examples run', () => {
   const dir = path.resolve(import.meta.dirname, '../examples');
