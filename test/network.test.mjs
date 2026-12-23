@@ -8,13 +8,14 @@ import https from 'node:https';
 import { spawn } from 'node:child_process';
 import { TLS_POLICY } from '../src/tls-policy.mjs';
 import { selfSigned } from '../src/certificate.mjs';
+import { fidel } from './program.mjs';
 
-const root = path.resolve(import.meta.dirname, '..'), cli = path.join(root, 'fidel.mjs');
+const root = path.resolve(import.meta.dirname, '..');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-net-')), f = (n) => path.join(dir, n);
 const env = { ...process.env, FIDEL_PASSWORD: 'correct horse battery' };
 const PORT = 20000 + (process.pid % 20000), BOOK = 8443;
 const children = [];
-const start = (args) => { const p = spawn(process.execPath, [cli, ...args], { env }); children.push(p); p.out = ''; p.err = ''; p.stdout.on('data', (d) => (p.out += d)); p.stderr.on('data', (d) => (p.err += d)); return p; };
+const start = (args) => { const p = spawn(fidel, args, { env }); children.push(p); p.out = ''; p.err = ''; p.stdout.on('data', (d) => (p.out += d)); p.stderr.on('data', (d) => (p.err += d)); return p; };
 const cmd = (args) => new Promise((r) => { const p = start(args); p.on('close', (status) => r({ status, out: p.out, err: p.err })); });
 const code = (src, ...args) => { fs.writeFileSync(f('c.fidel'), src); return cmd([...args, f('c.fidel')]); };
 const ready = async (p) => { for (let i = 0; i < 100 && !p.out.includes('https://'); i++) await new Promise((r) => setTimeout(r, 50)); assert.match(p.out, /https:/, p.err); };

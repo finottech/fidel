@@ -9,12 +9,12 @@ import { translate, toGeez, parseGeez } from '../src/lexer.mjs';
 import { Interpreter, ethiopianDate } from '../src/interpreter.mjs';
 import { FidelError, KEYWORDS, BUILTINS } from '../src/languages.mjs';
 import * as pqc from '../src/pqc.mjs';
+import { fidel } from './program.mjs';
 
-const cli = path.resolve(import.meta.dirname, '../fidel.mjs');
 const run = (src, o = {}) => { let s = ''; new Interpreter({ out: (x) => (s += x), ...o }).run(parse(src)); return s.trim(); };
 const fails = (src, code, o) => assert.throws(() => run(src, o), (e) => e instanceof FidelError && e.code === code || assert.fail(`${src} -> ${e.code ?? e}`));
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-'));
-const sh = (args, o = {}) => spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8', env: { ...process.env, FIDEL_PASSWORD: 'correct horse battery' }, ...o });
+const sh = (args, o = {}) => spawnSync(fidel, args, { encoding: 'utf8', env: { ...process.env, FIDEL_PASSWORD: 'correct horse battery' }, ...o });
 
 test('core language', () => {
   assert.equal(run('print(1 + 2 * 3, 7 % 4, 10 / 4, -(2))'), '7 3 2.5 -2');

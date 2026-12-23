@@ -12,8 +12,9 @@ import { isPackageName } from '../src/packages.mjs';
 import { FidelError } from '../src/languages.mjs';
 import { TLS_POLICY } from '../src/tls-policy.mjs';
 import * as pqc from '../src/pqc.mjs';
+import { fidel } from './program.mjs';
 
-const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-audit-'))), fidel = path.resolve(import.meta.dirname, '../fidel');
+const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-audit-')));
 const run = (src, o = {}) => { let s = ''; new Interpreter({ out: (x) => (s += x), ...o }).run(parse(src)); return s.trim(); };
 const fails = (src, code, o) => assert.throws(() => run(src, o), (e) => { assert.equal(e instanceof FidelError ? e.code : e.stack, code, JSON.stringify(src).slice(0, 100)); return true; });
 

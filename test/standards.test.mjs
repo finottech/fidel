@@ -13,8 +13,9 @@ import * as pqc from '../src/pqc.mjs';
 import { selfSigned } from '../src/certificate.mjs';
 import { FidelError, plain } from '../src/languages.mjs';
 import { TLS_POLICY } from '../src/tls-policy.mjs';
+import { fidel } from './program.mjs';
 
-const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-std-'))), fidel = path.resolve(import.meta.dirname, '../fidel');
+const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-std-')));
 const env = { ...process.env, FIDEL_PASSWORD: 'correct horse battery staple' }, f = (n) => path.join(dir, n), hex = (s) => Buffer.from(s, 'hex');
 const children = []; after(() => children.forEach((p) => p.kill('SIGKILL')));
 const unpack = (b) => { const out = []; for (let i = 0; i < b.length;) { const n = b.readUInt32BE(i); out.push(b.subarray(i + 4, i + 4 + n)); i += 4 + n; } return out; };

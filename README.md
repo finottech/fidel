@@ -11,6 +11,26 @@ It needs Node.js 24.7 or newer and nothing else.
 node --test test/*.test.mjs test/test.mjs # run the tests
 ```
 
+## Two ways to use Fidel
+
+| | One program | With Node.js |
+|---|---|---|
+| Needs | Nothing else | Node.js 24.7 or newer |
+| Works on | Macs with an Apple chip, for now | Any Mac or Linux computer |
+| Size | About 140 MB (30 MB to download) | Under 1 MB |
+| Good for | Using Fidel | Changing Fidel itself, or running it on servers |
+| Start it with | `fidel program.fidel` | `./fidel program.fidel` |
+
+Both are made from the same code and pass the same tests.
+
+To build the one program, download `node-v26.13.1-darwin-arm64.tar.xz` from [nodejs.org](https://nodejs.org/dist/v26.13.1/) and run:
+
+```sh
+node standalone/build.mjs node-v26.13.1-darwin-arm64.tar.xz   # makes standalone/out/fidel
+```
+
+It carries its own copy of Node.js and OpenSSL, which **does not update itself**. When Node.js publishes a security fix, build and share a new version.
+
 ## The language
 
 ```

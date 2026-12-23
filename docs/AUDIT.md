@@ -145,6 +145,14 @@ This is a self-check, **not a certification**.
 - **NIST SSDF and SLSA:** there are no signed releases, no protected build and no second reviewer.
 - **CNSA 2.0:** the algorithms match for encryption and signatures (ML-KEM-1024, ML-DSA-87, AES-256), but TLS also allows X25519MLKEM768, which browsers use.
 
+## The one-file program
+
+`standalone/bundle.mjs` joins the source files into one, and `standalone/build.mjs` puts it inside the official Node.js program. The build accepts only a file with the published SHA-256. `NODE_OPTIONS` is ignored by the result. The tests can run against it: `FIDEL_TEST_PROGRAM=standalone/out/fidel node --test test/*.test.mjs`.
+
+- It is not signed by an identified developer, so macOS warns people who download it.
+- The OpenSSL inside is as old as the build. It must be rebuilt for every Node.js security release.
+- The build has not been checked for being reproducible.
+
 ## Known limits, not fixed
 
 - **Memory limits are approximate.** One operation can briefly use several times the limit.

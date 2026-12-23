@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import v8 from 'node:v8';
+import { isSea } from 'node:sea';
 import { parse } from './src/parser.mjs';
 import { format } from './src/formatter.mjs';
 import { generate } from './src/compiler.mjs';
@@ -58,6 +59,13 @@ const RUN = ['run', 'አሂድ'], COMMANDS = [...RUN, 'repl', 'ሞክር', 'tran
 const opts = {}, args = [];
 let lang = 'en';
 const quit = (msg) => { console.error(plain(String(msg))); process.exit(1); };
+
+// The one-file program is built for the usual 8 MB stack. With less, deep recursion would crash instead of
+// giving an error, and this cannot be changed once it runs. (The "fidel" script adapts by itself.)
+if (isSea()) {
+  process.report.excludeNetwork = true;
+  if (process.report.getReport().userLimits?.stack_size_bytes?.soft < 8e6) quit('The stack limit here is too small for Fidel. Run this first: ulimit -s 8176\nእዚህ ያለው የ stack ገደብ ለፊደል በጣም ትንሽ ነው። መጀመሪያ ይህን ያስኬዱ፦ ulimit -s 8176');
+}
 
 try {
   const argv = process.argv.slice(2);
@@ -269,7 +277,7 @@ function permissions() {
     if (!(p[key] >= min && p[key] < 1e9)) quit(`--${name} must be a number, at least ${min}`);
   }
   const most = Math.floor(v8.getHeapStatistics().heap_size_limit / 2 ** 20 * 0.75);
-  if (p.maxMemory > most) quit(`--max-memory can be at most ${most} here. To raise that, set NODE_OPTIONS=--max-old-space-size=<MB>`);
+  if (p.maxMemory > most) quit(`--max-memory can be at most ${most} here${isSea() ? '' : '. To raise that, set NODE_OPTIONS=--max-old-space-size=<MB>'}`);
   if (opts['allow-serve']) {
     const m = /^(?:(.+):)?(\d{1,5})$/.exec(opts['allow-serve']), port = Number(m?.[2]);
     if (!m || port < 1 || port > 65535) quit('--allow-serve needs a port such as 8443, or 0.0.0.0:8443');

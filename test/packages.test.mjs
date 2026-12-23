@@ -9,6 +9,7 @@ import { load } from '../src/loader.mjs';
 import { Interpreter } from '../src/interpreter.mjs';
 import { NEEDS, Project, create, deniedWords, fingerprint, isPackageName, open, pack } from '../src/packages.mjs';
 import { BUILTINS, FidelError } from '../src/languages.mjs';
+import { fidel } from './program.mjs';
 
 const tmp = () => fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-pkg-')));
 const author = pqc.newKeys(), other = pqc.newKeys();
@@ -162,7 +163,7 @@ test('packing leaves private files out', () => {
 });
 test('the whole journey on the command line, in Amharic', () => {
   const root = path.resolve(import.meta.dirname, '..'), d = tmp(), app = path.join(d, 'app'); fs.mkdirSync(app);
-  const sh = (args, o = {}) => spawnSync(process.execPath, [path.join(root, 'fidel.mjs'), ...args], { encoding: 'utf8', cwd: d, env: { ...process.env, FIDEL_PASSWORD: 'correct horse battery' }, ...o });
+  const sh = (args, o = {}) => spawnSync(fidel, args, { encoding: 'utf8', cwd: d, env: { ...process.env, FIDEL_PASSWORD: 'correct horse battery' }, ...o });
   assert.equal(sh(['keygen', 'me']).status, 0);
   const r = sh(['pack', path.join(root, 'examples/package/ሰላምታ'), '--key', 'me.key']); assert.equal(r.status, 0, r.stderr);
   const pkg = path.join(d, 'ሰላምታ-1.0.0.fidelpkg');

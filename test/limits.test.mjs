@@ -8,8 +8,8 @@ import { parse } from '../src/parser.mjs';
 import { Interpreter } from '../src/interpreter.mjs';
 import { compile, checkGenerated } from '../src/compiler.mjs';
 import { FidelError } from '../src/languages.mjs';
+import { fidel } from './program.mjs';
 
-const fidel = path.resolve(import.meta.dirname, '../fidel');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-lim-'));
 const sh = (src, ...args) => { const f = path.join(dir, 'p.fidel'); fs.writeFileSync(f, src); const t = Date.now(); const r = spawnSync(fidel, [...args, f], { encoding: 'utf8', timeout: 60000 }); return { ...r, ms: Date.now() - t }; };
 const run = (src, o = {}) => { let s = ''; new Interpreter({ out: (x) => (s += x), ...o }).run(parse(src)); return s.trim(); };

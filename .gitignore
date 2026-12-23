@@ -8,3 +8,5 @@
 *.fidelpkg
 .DS_Store
 node_modules/
+standalone/fidel.cjs
+standalone/out/

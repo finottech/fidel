@@ -10,8 +10,9 @@ import { load } from '../src/loader.mjs';
 import { Interpreter } from '../src/interpreter.mjs';
 import { Debugger } from '../src/debugger.mjs';
 import { translate } from '../src/lexer.mjs';
+import { fidel } from './program.mjs';
 
-const fidel = path.resolve(import.meta.dirname, '../fidel'), root = path.dirname(fidel);
+const root = path.resolve(import.meta.dirname, '..');
 const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'fidel-dbg-')));
 let n = 0;
 const file = (src) => { const f = path.join(dir, `p${n++}.fidel`); fs.writeFileSync(f, src); return f; };

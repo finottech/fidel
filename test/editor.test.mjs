@@ -9,10 +9,11 @@ import { translate } from '../src/lexer.mjs';
 import { BUILTINS, KEYWORDS } from '../src/languages.mjs';
 import { SIGNATURES } from '../editor/signatures.mjs';
 import { files } from '../editor/build.mjs';
+import { fidel } from './program.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const sources = ['examples', 'bench'].flatMap((d) => fs.readdirSync(path.join(root, d), { recursive: true }).filter((f) => f.endsWith('.fidel')).map((f) => path.join(root, d, f)));
-const cli = (args, o) => spawnSync(process.execPath, [path.join(root, 'fidel.mjs'), ...args], { encoding: 'utf8', ...o });
+const cli = (args, o) => spawnSync(fidel, args, { encoding: 'utf8', ...o });
 
 test('formatter: known layouts', () => {
   const cases = {

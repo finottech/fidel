@@ -12,7 +12,9 @@ import { parse } from './parser.mjs';
 import { generate } from './compiler.mjs';
 import { FidelError, fold } from './languages.mjs';
 
-export const FOLDER = 'packages', LOCK = 'fidel.lock', INFO = 'fidel.json', MAIN = 'main.fidel';
+export const FOLDER = 'packages';
+export const MAIN = 'main.fidel';
+const LOCK = 'fidel.lock', INFO = 'fidel.json';
 const MAX_SIZE = 8 * 1024 * 1024, MAX_FILES = 500;
 // What each permission in "needs" unlocks. Everything not listed here is harmless by itself.
 export const NEEDS = {

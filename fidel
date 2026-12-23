@@ -2,5 +2,6 @@
 # Give programs room for deep recursion when the system's stack is big enough (8 MB, the usual size).
 stack=$(ulimit -s)
 if [ "$stack" = unlimited ] || [ "$stack" -ge 8000 ]; then set -- --stack-size=3900 "$(dirname "$0")/fidel.mjs" "$@"
+elif [ "$stack" -lt 1100 ]; then set -- --stack-size=$((stack / 2)) "$(dirname "$0")/fidel.mjs" "$@"
 else set -- "$(dirname "$0")/fidel.mjs" "$@"; fi
 exec node "$@"
