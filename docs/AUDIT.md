@@ -162,6 +162,16 @@ This is a self-check, **not a certification**.
 - Windows has no `O_NOFOLLOW`. A program running as the same user could swap a file for a link between the check and the opening.
 - The time limit message is in English there, because the thread that prints it cannot show Amharic.
 
+## The browser version
+
+`web/engine.mjs` runs the same lexer, parser, compiler and interpreter in a worker thread. `web/build.mjs` replaces the Node.js modules and the cryptography with stubs, and the built-ins that need them give an error.
+
+- Programs are compiled with `new Function` there too, so the rules in `src/compiler.mjs` are what keeps a shared program from running its own JavaScript. As a second step, the worker removes `fetch`, `WebSocket` and similar functions before any program runs.
+- The page's content policy allows no inline code and no connections. A shared program is opened as text and runs only when the person presses Run.
+- `ask` works by running the program again with the earlier answers, random numbers and time. A program that computes for long between questions becomes slower with each question.
+- Limits on output, list growth and saved files replace the memory limit where the browser does not report memory use.
+- `ask_secret` answers are kept in memory while the program runs. The browser version is for learning, not for real secrets.
+
 ## Known limits, not fixed
 
 - **Memory limits are approximate.** One operation can briefly use several times the limit.

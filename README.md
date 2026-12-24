@@ -13,6 +13,15 @@ node --test test/*.test.mjs test/test.mjs # run the tests
 
 **ኮድ ለመጀመሪያ ጊዜ እየጻፉ ነው?** [በአማርኛ የተዘጋጀው መመሪያ](docs/guide.am.md) ከመጀመሪያው ይጀምራል። (New to coding? The beginner's guide is in Amharic.)
 
+## In the browser
+
+[finottech.github.io/fidel](https://finottech.github.io/fidel/) runs Fidel on a phone or computer with nothing to install, and has the Amharic lessons built in.
+
+- Programs run on the visitor's own device. Code and saved files stay in that browser, and a shared link keeps the code after `#`, which browsers do not send to the website.
+- Encryption, web servers, `fetch` and `use` work only in the downloaded version.
+- The page is made from the same source: run `node web/build.mjs` after changing `src/`, `web/` or the guide. It writes to `docs/`.
+- To put it online: **Settings → Pages → Deploy from a branch**, then `main` and `/docs`.
+
 ## Two ways to use Fidel
 
 | | One program | With Node.js |

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>ፊደል · በአማርኛ ኮድ ይጻፉ</title>
+<meta name="description" content="Write and run code in Amharic or English, in your browser. ምንም ሳያወርዱ በአማርኛ ኮድ ይጻፉና ያስኪዱ።">
+<meta name="theme-color" content="#0d3b2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d3b2e'/%3E%3Cpath d='M9 9h14v4H9zm0 4h4v11H9zm4 4h8v4h-8z' fill='%23f3c14b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="code">
+<header>
+  <h1>ፊደል</h1>
+  <nav class="tabs" role="tablist" aria-label="ፊደል">
+    <button type="button" role="tab" data-tab="learn" data-am="ትምህርት" data-en="Lessons" aria-controls="learn"></button>
+    <button type="button" role="tab" data-tab="code" data-am="ኮድ" data-en="Code" aria-controls="code"></button>
+    <button type="button" role="tab" data-tab="result" data-am="ውጤት" data-en="Result" aria-controls="result"></button>
+  </nav>
+  <button type="button" id="language" class="quiet" lang="en">English</button>
+</header>
+<main>
+  <article id="learn" lang="am" aria-label="ትምህርት">
+    <div class="pick"><label for="lesson" data-am="ትምህርት" data-en="Lesson (in Amharic)"></label><select id="lesson"></select></div>
+<!--LESSONS-->
+    <div class="turn"><button type="button" id="previous" data-am="← ያለፈው" data-en="← Previous"></button><button type="button" id="next" data-am="ቀጣይ →" data-en="Next →"></button></div>
+  </article>
+  <div class="work">
+    <section id="code" aria-label="ኮድ">
+      <div class="bar">
+        <button type="button" id="run" data-am="አስኪድ" data-en="Run" title="Ctrl+Enter"></button>
+        <details id="more"><summary data-am="ተጨማሪ" data-en="More"></summary><div class="menu">
+          <button type="button" id="share" data-am="ማጋሪያ ሊንክ ቅዳ" data-en="Copy a link to this code"></button>
+          <button type="button" id="translate"></button>
+          <button type="button" id="tidy" data-am="ኮዱን አስተካክል" data-en="Tidy the layout"></button>
+          <button type="button" id="save" data-am="እንደ ፋይል አውርድ" data-en="Download as a file"></button>
+          <button type="button" id="forget" data-am="ፕሮግራሞች ያስቀመጧቸውን ፋይሎች ሰርዝ" data-en="Delete files saved by programs"></button>
+          <button type="button" id="fresh" data-am="አዲስ ፕሮግራም" data-en="New program"></button>
+        </div></details>
+      </div>
+      <div class="editor"><div class="sheet"><pre id="paint" aria-hidden="true"></pre><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-am-label="ኮድ መጻፊያ" data-en-label="Code editor"></textarea></div></div>
+      <div id="words" class="words" role="toolbar" data-am-label="የፊደል ቃላት" data-en-label="Fidel words"></div>
+    </section>
+    <section id="result" aria-label="ውጤት">
+      <h2 data-am="ውጤት" data-en="Result"></h2>
+      <div id="screen"><pre id="output" role="log" aria-live="polite"></pre>
+        <form id="answer" hidden><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" data-am-label="መልስዎ" data-en-label="Your answer"><button data-am="ላክ" data-en="Send"></button></form>
+        <p id="state" role="status"></p></div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button" data-am="መልስ" data-en="Undo"></button></div>
+<noscript>ይህ ገጽ JavaScript ይፈልጋል። This page needs JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>

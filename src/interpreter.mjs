@@ -539,7 +539,7 @@ export function ethiopianDate(seconds) {
 }
 
 // What each built-in does. The first argument is always the running interpreter.
-const BUILTIN = {
+export const BUILTIN = {
   print: (r, ...a) => r.out(a.map((x) => r.show(x)).join(' ') + '\n'),
   ask: (r, q = '') => { r.out(r.show(q)); r.flush(); return r.io.readLine(); },
   length: (r, v) => (v instanceof Map ? v.size : typeof v === 'string' ? r.chars(v).length : want(v, 'list').length),

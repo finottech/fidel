@@ -6,7 +6,8 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
 const id = (file) => 'M_' + path.basename(file, '.mjs').replace(/\W/g, '_');
 
-function join(entry) {
+// "swap" gives JavaScript to use in place of an imported module. The browser version uses it for what browsers do not have.
+export function join(entry, swap = null) {
   const done = new Map(), active = new Set(), out = [];
   const add = (file) => {
     if (done.has(file)) return;
@@ -17,6 +18,8 @@ function join(entry) {
     if (src.includes('\r') || /^import\s*\(|\bawait import\b/m.test(src)) throw new Error(`cannot join ${file}`);
     src = src.replace(/^import (.+?) from '([^']+)';/gm, (all, what, from) => {
       const names = what.replace(/^\{(.*)\}$/, (_, n) => `{${n.replace(/(\w+) as (\w+)/g, '$1: $2')}}`).replace(/^\* as /, '');
+      if (swap && Object.hasOwn(swap, from)) return `const ${names} = ${swap[from]};`;
+      if (swap && from.startsWith('node:')) throw new Error(`${path.basename(file)} needs ${from}, which browsers do not have`);
       if (from.startsWith('node:')) return `const ${names} = require('${from}');`;
       const target = path.resolve(path.dirname(file), from); add(target);
       // A name that is used but not exported would silently be undefined, so stop instead.

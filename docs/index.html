@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>ፊደል · በአማርኛ ኮድ ይጻፉ</title>
+<meta name="description" content="Write and run code in Amharic or English, in your browser. ምንም ሳያወርዱ በአማርኛ ኮድ ይጻፉና ያስኪዱ።">
+<meta name="theme-color" content="#0d3b2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d3b2e'/%3E%3Cpath d='M9 9h14v4H9zm0 4h4v11H9zm4 4h8v4h-8z' fill='%23f3c14b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-tab="code">
+<header>
+  <h1>ፊደል</h1>
+  <nav class="tabs" role="tablist" aria-label="ፊደል">
+    <button type="button" role="tab" data-tab="learn" data-am="ትምህርት" data-en="Lessons" aria-controls="learn"></button>
+    <button type="button" role="tab" data-tab="code" data-am="ኮድ" data-en="Code" aria-controls="code"></button>
+    <button type="button" role="tab" data-tab="result" data-am="ውጤት" data-en="Result" aria-controls="result"></button>
+  </nav>
+  <button type="button" id="language" class="quiet" lang="en">English</button>
+</header>
+<main>
+  <article id="learn" lang="am" aria-label="ትምህርት">
+    <div class="pick"><label for="lesson" data-am="ትምህርት" data-en="Lesson (in Amharic)"></label><select id="lesson"></select></div>
+<section class="lesson" id="lesson-1" data-title="ማዘጋጀት"><h2>ማዘጋጀት</h2><p>ይህ መመሪያ ኮድ ጽፈው ለማያውቁ ሰዎች ነው። ከመጀመሪያው ፕሮግራም ተነስተን፣ በመጨረሻ ወጪዎን የሚመዘግብ እውነተኛ ፕሮግራም እንሠራለን።</p><p>ማንበብ ብቻ አይበቃም፤ እያንዳንዱን ምሳሌ ራስዎ ይጻፉና ያስኬዱት። ቁጥሮቹንና ቃላቱን እየቀየሩም ምን እንደሚፈጠር ይመልከቱ።</p><p><strong>ፕሮግራም</strong> ለኮምፒውተር የሚሰጥ የትእዛዝ ዝርዝር ነው። <strong>ፊደል</strong> እነዚህን ትእዛዞች በአማርኛ የምንጽፍበት ቋንቋ ነው።</p><p>እዚህ ምንም ማውረድ አያስፈልግዎትም። ከምሳሌዎቹ በታች ያለውን <strong>ሞክሩት</strong> ሲጫኑ ኮዱ ወደ መጻፊያው ይገባል፤ ከዚያ <strong>አስኪድ</strong> ይጫኑ። የሚጽፉት ኮድ በዚህ አሳሽ ውስጥ በራሱ ይቀመጣል፤ ወደ ሌላ ቦታ አይላክም።</p></section>
+<section class="lesson" id="lesson-2" data-title="የመጀመሪያው ፕሮግራም" hidden><h2>የመጀመሪያው ፕሮግራም</h2><p>ይህን በመጻፊያው ውስጥ ይጻፉ፦</p><div class="example"><pre class="code"><code>አሳይ(&#34;ሰላም፣ ዓለም!&#34;)</code></pre><button type="button" class="try">ሞክሩት</button></div><p><strong>አስኪድ</strong> ይጫኑ።</p><p>ይህን ያያሉ፦</p><figure class="result"><figcaption>ውጤት</figcaption><pre>ሰላም፣ ዓለም!</pre></figure><p>እንኳን ደስ አለዎት፤ የመጀመሪያውን ፕሮግራምዎን ጻፉ!</p><ul><li><code>አሳይ</code> በቅንፍ ውስጥ ያለውን በመስኮቱ ላይ ያሳያል።</li><li>ጽሑፍ ሁልጊዜ በጥቅስ ምልክት ውስጥ ይሆናል፦ <code>&#34;ሰላም&#34;</code> ወይም <code>«ሰላም»</code>።</li><li>በ <code>#</code> የሚጀምር ነገር ለሰው የተጻፈ ማስታወሻ ነው፤ ኮምፒውተሩ ይዘለዋል።</li></ul><p>በአንድ ጊዜ ብዙ ነገር ማሳየት ይቻላል። በመካከላቸው <code>፣</code> ወይም <code>,</code> ያስገቡ፦</p><div class="example"><pre class="code"><code># ይህ መስመር ማስታወሻ ነው
+አሳይ(&#34;አዲስ አበባ&#34;፣ &#34;ጎንደር&#34;፣ &#34;ሐዋሳ&#34;)
+አሳይ(&#34;ሁለተኛው መስመር&#34;)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>አዲስ አበባ ጎንደር ሐዋሳ
+ሁለተኛው መስመር</pre></figure></section>
+<section class="lesson" id="lesson-3" data-title="ዋጋዎችን መሰየም" hidden><h2>ዋጋዎችን መሰየም</h2><p>በኋላ የምንፈልገውን ነገር በ <code>ይሁን</code> ስም እንሰጠዋለን፦</p><div class="example"><pre class="code"><code>ይሁን ስም = &#34;ሳራ&#34;
+ይሁን ከተማ = &#34;ባሕር ዳር&#34;
+አሳይ(&#34;ሰላም &#34; + ስም)
+አሳይ(ስም፣ &#34;የምትኖረው&#34;፣ ከተማ፣ &#34;ነው&#34;)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ሰላም ሳራ
+ሳራ የምትኖረው ባሕር ዳር ነው</pre></figure><p><code>+</code> ሁለት ጽሑፎችን ያገናኛል። <code>=</code> &#34;እኩል ነው&#34; ማለት ሳይሆን &#34;ይህን ስም ለዚህ ዋጋ ስጥ&#34; ማለት ነው።</p><p>ስሙ አንዴ ከተፈጠረ በኋላ ዋጋውን መቀየር ይቻላል። ያኔ <code>ይሁን</code> አይደገምም፦</p><div class="example"><pre class="code"><code>ይሁን ነጥብ = 10
+ነጥብ = 15
+ነጥብ += 5
+አሳይ(ነጥብ)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>20</pre></figure><p><code>ነጥብ += 5</code> ማለት &#34;በነጥብ ላይ 5 ጨምር&#34; ማለት ነው። <code>-=</code> ደግሞ ይቀንሳል።</p><p><strong>የስም ሕጎች</strong></p><ul><li>በስም ውስጥ ክፍት ቦታ አይፈቀድም፤ በምትኩ <code>_</code> ይጠቀሙ፦ <code>የቤት_ኪራይ</code>።</li><li>እንደ <code>ከሆነ</code> ያሉ የፊደል ቃላትን ስም ማድረግ አይቻልም።</li><li>ተመሳሳይ ድምፅ ያላቸው ፊደላት እንደ አንድ ይቆጠራሉ፤ <code>ሰላም</code> እና <code>ሠላም</code> አንድ ስም ናቸው።</li></ul></section>
+<section class="lesson" id="lesson-4" data-title="ቁጥሮች" hidden><h2>ቁጥሮች</h2><div class="example"><pre class="code"><code>አሳይ(7 + 3)
+አሳይ(7 - 3)
+አሳይ(7 * 3)
+አሳይ(7 / 2)
+አሳይ(7 % 2)
+አሳይ((2 + 3) * 4)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>10
+4
+21
+3.5
+1
+20</pre></figure><p><code>*</code> ያባዛል፣ <code>/</code> ያካፍላል፣ <code>%</code> ደግሞ ከማካፈል የሚተርፈውን ይሰጣል። በቅንፍ ውስጥ ያለው መጀመሪያ ይሰላል።</p><p>ቁጥር በጥቅስ ውስጥ አይገባም። <code>&#34;5&#34;</code> ጽሑፍ ነው፤ <code>5</code> ግን ቁጥር ነው።</p><p>የግዕዝ ቁጥሮችም ይሠራሉ፦</p><div class="example"><pre class="code"><code>ይሁን ደርዘን = ፲፪
+አሳይ(ደርዘን * 2)
+አሳይ(ግዕዝ(2019))</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>24
+፳፻፲፱</pre></figure><blockquote><p><strong>ይሞክሩ፦</strong> አንድ ኪሎ ቡና 850 ብር ቢሆን፣ 3 ኪሎ ስንት ያወጣል? በፕሮግራም ያስሉት።</p></blockquote><details><summary>መልስ</summary><div class="example"><pre class="code"><code>ይሁን ዋጋ = 850
+ይሁን ኪሎ = 3
+አሳይ(&#34;ጠቅላላ:&#34;፣ ዋጋ * ኪሎ፣ &#34;ብር&#34;)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ጠቅላላ: 2550 ብር</pre></figure></details></section>
+<section class="lesson" id="lesson-5" data-title="ተጠቃሚውን መጠየቅ" hidden><h2>ተጠቃሚውን መጠየቅ</h2><p><code>ጠይቅ</code> ጥያቄ ያቀርባል፤ ከዚያ ተጠቃሚው እስኪጽፍና Enter እስኪጫን ይጠብቃል፦</p><div class="example"><pre class="code"><code>ይሁን ስም = ጠይቅ(&#34;ስምዎ ማን ነው? &#34;)
+አሳይ(&#34;ሰላም &#34; + ስም + &#34;፣ እንኳን ደህና መጡ!&#34;)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ስምዎ ማን ነው? አበበ
+ሰላም አበበ፣ እንኳን ደህና መጡ!</pre></figure><p><code>ጠይቅ</code> ሁልጊዜ <strong>ጽሑፍ</strong> ይመልሳል። በመልሱ ለማስላት በ <code>ቁጥር</code> ወደ ቁጥር ይቀይሩት፦</p><div class="example"><pre class="code"><code>ይሁን ዕድሜ = ቁጥር(ጠይቅ(&#34;ዕድሜዎ ስንት ነው? &#34;))
+አሳይ(&#34;ከአሥር ዓመት በኋላ&#34;፣ ዕድሜ + 10፣ &#34;ዓመት ይሆንዎታል&#34;)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ዕድሜዎ ስንት ነው? 25
+ከአሥር ዓመት በኋላ 35 ዓመት ይሆንዎታል</pre></figure><p><code>ቁጥር</code> ባንጠቀም ኖሮ <code>&#34;25&#34; + 10</code> ሁለቱን አገናኝቶ <code>2510</code> ይሰጠን ነበር!</p></section>
+<section class="lesson" id="lesson-6" data-title="መወሰን" hidden><h2>መወሰን</h2><p>ፕሮግራሙ እንደ ሁኔታው የተለያየ ነገር እንዲያደርግ <code>ከሆነ</code> እና <code>ካልሆነ</code> እንጠቀማለን፦</p><div class="example"><pre class="code"><code>ይሁን ውጤት = ቁጥር(ጠይቅ(&#34;የፈተና ውጤት: &#34;))
+
+ከሆነ ውጤት &#62;= 85 {
+    አሳይ(&#34;በጣም ጥሩ!&#34;)
+} ካልሆነ ከሆነ ውጤት &#62;= 50 {
+    አሳይ(&#34;አልፈዋል&#34;)
+} ካልሆነ {
+    አሳይ(&#34;እንደገና ይሞክሩ&#34;)
+}</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>የፈተና ውጤት: 72
+አልፈዋል</pre></figure><p>በ <code>{</code> እና <code>}</code> መካከል ያለው የሚሠራው ሁኔታው እውነት ሲሆን ብቻ ነው።</p><div class="table"><table><thead><tr><th>ምልክት</th><th>ትርጉም</th></tr></thead><tbody><tr><td><code>==</code></td><td>እኩል ነው</td></tr><tr><td><code>!=</code></td><td>እኩል አይደለም</td></tr><tr><td><code>&#62;</code> <code>&#60;</code></td><td>ይበልጣል፣ ያንሳል</td></tr><tr><td><code>&#62;=</code> <code>&#60;=</code></td><td>ይበልጣል ወይም እኩል ነው፣ ያንሳል ወይም እኩል ነው</td></tr></tbody></table></div><p><code>=</code> ዋጋ ይሰጣል፤ <code>==</code> ግን ያነጻጽራል። ጀማሪዎች ብዙ ጊዜ የሚሳሳቱት እዚህ ላይ ነው።</p><p>ሁኔታዎችን በ <code>እና</code>፣ <code>ወይም</code> እና <code>አይደለም</code> ማጣመር ይቻላል፦</p><div class="example"><pre class="code"><code>ይሁን ዕድሜ = 20
+ይሁን ትኬት_አለ = እውነት
+
+ከሆነ ዕድሜ &#62;= 18 እና ትኬት_አለ {
+    አሳይ(&#34;ይግቡ&#34;)
+}
+ከሆነ አይደለም ትኬት_አለ {
+    አሳይ(&#34;መጀመሪያ ትኬት ይግዙ&#34;)
+}</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ይግቡ</pre></figure></section>
+<section class="lesson" id="lesson-7" data-title="መደጋገም" hidden><h2>መደጋገም</h2><p>ኮምፒውተር አንድን ነገር ሺህ ጊዜ ቢደግም አይሰለቸውም። <code>ለእያንዳንዱ</code> ከ <code>ክልል</code> ጋር ቁጥሮችን በተራ ይሰጠናል፦</p><div class="example"><pre class="code"><code>ለእያንዳንዱ ቁ ውስጥ ክልል(1፣ 6) {
+    አሳይ(&#34;7 x&#34;፣ ቁ፣ &#34;=&#34;፣ 7 * ቁ)
+}</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>7 x 1 = 7
+7 x 2 = 14
+7 x 3 = 21
+7 x 4 = 28
+7 x 5 = 35</pre></figure><p><code>ክልል(1፣ 6)</code> ከ 1 ይጀምራል፤ 6 ላይ ሳይደርስ ያቆማል።</p><p><code>እስካለ</code> ደግሞ ሁኔታው እውነት እስከሆነ ድረስ ይደግማል። ይህ ትንሽ ጨዋታ ነው፦</p><div class="example"><pre class="code"><code>ይሁን ምስጢራዊ = 7
+ይሁን ግምት = 0
+
+እስካለ ግምት != ምስጢራዊ {
+    ግምት = ቁጥር(ጠይቅ(&#34;ከ 1 እስከ 10 ይገምቱ: &#34;))
+    ከሆነ ግምት &#60; ምስጢራዊ { አሳይ(&#34;ከፍ ያድርጉት&#34;) }
+    ከሆነ ግምት &#62; ምስጢራዊ { አሳይ(&#34;ዝቅ ያድርጉት&#34;) }
+}
+አሳይ(&#34;ትክክል!&#34;)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ከ 1 እስከ 10 ይገምቱ: 5
+ከፍ ያድርጉት
+ከ 1 እስከ 10 ይገምቱ: 9
+ዝቅ ያድርጉት
+ከ 1 እስከ 10 ይገምቱ: 7
+ትክክል!</pre></figure><ul><li>ጨዋታው በየጊዜው እንዲለያይ <code>7</code> የሚለውን በ <code>ዕጣ(1፣ 10)</code> ይተኩት። ኮምፒውተሩ ከ 1 እስከ 10 ካሉት ቁጥሮች አንዱን በዕጣ ይመርጣል።</li><li><code>አቁም</code> መደጋገሙን ወዲያው ያቆማል። <code>ቀጥል</code> ደግሞ ወደሚቀጥለው ዙር ያልፋል።</li><li>ፕሮግራሙ ማቆሚያ ከሌለው <strong>አቁም</strong> ይጫኑ።</li></ul><blockquote><p><strong>ይሞክሩ፦</strong> ከ 1 እስከ 100 ያሉትን ቁጥሮች ሁሉ ይደምሩ።</p></blockquote><details><summary>መልስ</summary><div class="example"><pre class="code"><code>ይሁን ድምር = 0
+ለእያንዳንዱ ቁ ውስጥ ክልል(1፣ 101) {
+    ድምር += ቁ
+}
+አሳይ(ድምር)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>5050</pre></figure></details></section>
+<section class="lesson" id="lesson-8" data-title="ዝርዝር እና መዝገብ" hidden><h2>ዝርዝር እና መዝገብ</h2><h3>ዝርዝር</h3><p><strong>ዝርዝር</strong> ብዙ ዋጋዎችን በቅደም ተከተል ይይዛል፦</p><div class="example"><pre class="code"><code>ይሁን ገበያ = [&#34;ሽንኩርት&#34;፣ &#34;ቲማቲም&#34;፣ &#34;ዘይት&#34;]
+ጨምር(ገበያ፣ &#34;በርበሬ&#34;)
+
+አሳይ(&#34;መጀመሪያ:&#34;፣ ገበያ[0])
+አሳይ(&#34;ብዛት:&#34;፣ ርዝመት(ገበያ))
+
+ለእያንዳንዱ ዕቃ ውስጥ ገበያ {
+    አሳይ(&#34;-&#34;፣ ዕቃ)
+}</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>መጀመሪያ: ሽንኩርት
+ብዛት: 4
+- ሽንኩርት
+- ቲማቲም
+- ዘይት
+- በርበሬ</pre></figure><p><strong>ልብ ይበሉ፦</strong> መቁጠር የሚጀምረው ከ 0 ነው። የመጀመሪያው <code>ገበያ[0]</code>፣ ሁለተኛው <code>ገበያ[1]</code> ነው።</p><div class="example"><pre class="code"><code>ይሁን ቁጥሮች = [40፣ 10፣ 30]
+አሳይ(ደርድር(ቁጥሮች))
+አስወግድ(ቁጥሮች፣ 0)
+አሳይ(ቁጥሮች)
+አሳይ(አጣምር([&#34;ቡና&#34;፣ &#34;ሻይ&#34;፣ &#34;ወተት&#34;]፣ &#34; እና &#34;))</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>[10, 30, 40]
+[10, 30]
+ቡና እና ሻይ እና ወተት</pre></figure><p><code>ደርድር</code> አዲስ የተደረደረ ዝርዝር ይሰጣል፤ ዋናውን አይቀይርም። <code>አስወግድ</code> ግን ዋናውን ይቀይራል።</p><h3>መዝገብ</h3><p><strong>መዝገብ</strong> ዋጋዎችን በመለያ ይይዛል፤ እንደ ስልክ ማውጫ ነው፦</p><div class="example"><pre class="code"><code>ይሁን ስልኮች = {&#34;አልማዝ&#34;: &#34;0911000001&#34;፣ &#34;ከበደ&#34;: &#34;0911000002&#34;}
+ስልኮች[&#34;ሳራ&#34;] = &#34;0911000003&#34;
+
+አሳይ(ስልኮች[&#34;ከበደ&#34;])
+ከሆነ አለው(ስልኮች፣ &#34;ሳራ&#34;) { አሳይ(&#34;ሳራ አለች&#34;) }
+
+ለእያንዳንዱ ስም ውስጥ ስልኮች {
+    አሳይ(ስም፣ &#34;-&#62;&#34;፣ ስልኮች[ስም])
+}</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>0911000002
+ሳራ አለች
+አልማዝ -&#62; 0911000001
+ከበደ -&#62; 0911000002
+ሳራ -&#62; 0911000003</pre></figure></section>
+<section class="lesson" id="lesson-9" data-title="የራስዎ ተግባራት" hidden><h2>የራስዎ ተግባራት</h2><p><strong>ተግባር</strong> ስም የተሰጠው የትእዛዝ ስብስብ ነው። አንዴ ከጻፉት ደጋግመው መጠቀም ይችላሉ፦</p><div class="example"><pre class="code"><code>ተግባር ከታክስ_ጋር(ዋጋ) {
+    መልስ ዋጋ + ዋጋ * 15 / 100
+}
+
+አሳይ(ከታክስ_ጋር(100))
+አሳይ(ከታክስ_ጋር(2400))</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>115
+2760</pre></figure><ul><li><code>ዋጋ</code> ተግባሩ የሚቀበለው <strong>ግብዓት</strong> ነው።</li><li><code>መልስ</code> ውጤቱን ለጠራው ይሰጣል።</li></ul><p>ተግባር ከአንድ በላይ ግብዓት ሊቀበል ይችላል፦</p><div class="example"><pre class="code"><code>ተግባር አማካይ(ዝርዝር) {
+    ይሁን ድምር = 0
+    ለእያንዳንዱ ቁ ውስጥ ዝርዝር { ድምር += ቁ }
+    መልስ ድምር / ርዝመት(ዝርዝር)
+}
+
+ተግባር ሪፖርት(ተማሪ፣ ውጤቶች) {
+    አሳይ(ተማሪ፣ &#34;አማካይ ውጤት:&#34;፣ አማካይ(ውጤቶች))
+}
+
+ሪፖርት(&#34;ሄኖክ&#34;፣ [80፣ 90፣ 70])
+ሪፖርት(&#34;ልዩ&#34;፣ [95፣ 85])</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ሄኖክ አማካይ ውጤት: 80
+ልዩ አማካይ ውጤት: 90</pre></figure><blockquote><p><strong>ይሞክሩ፦</strong> ከሁለት ቁጥሮች ትልቁን የሚመልስ <code>ትልቁ</code> የሚባል ተግባር ይጻፉ።</p></blockquote><details><summary>መልስ</summary><div class="example"><pre class="code"><code>ተግባር ትልቁ(ሀ፣ ለ) {
+    ከሆነ ሀ &#62; ለ { መልስ ሀ }
+    መልስ ለ
+}
+አሳይ(ትልቁ(12፣ 45))</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>45</pre></figure></details></section>
+<section class="lesson" id="lesson-10" data-title="ስህተቶች" hidden><h2>ስህተቶች</h2><p>ስህተት ሁሉም ፕሮግራመር በየቀኑ የሚያጋጥመው ነገር ነው። ፊደል ችግሩ ምን እንደሆነና በየትኛው መስመር እንዳለ ይነግርዎታል፦</p><div class="example"><pre class="code"><code>ይሁን ስም = &#34;ሳራ&#34;
+አሳይ(ስሜ)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ስህተት (መስመር 2): 'ስሜ' አልተሰየመም</pre></figure><p>በመስመር 2 ላይ <code>ስም</code> ለማለት <code>ስሜ</code> ተብሏል። ብዙ ጊዜ የሚታዩ መልእክቶች እነዚህ ናቸው፦</p><div class="table"><table><thead><tr><th>መልእክት</th><th>ምን ላድርግ?</th></tr></thead><tbody><tr><td><code>'…' አልተሰየመም</code></td><td>የስሙን አጻጻፍ ያረጋግጡ፤ በ <code>ይሁን</code> መፈጠሩንም ይመልከቱ</td></tr><tr><td><code>ጽሑፉ የመዝጊያ ጥቅስ የለውም</code></td><td>የጎደለውን <code>&#34;</code> ይጨምሩ</td></tr><tr><td><code>')' ይጠበቅ ነበር</code></td><td>የተከፈተውን ቅንፍ ይዝጉ</td></tr><tr><td><code>የመስመር መጨረሻ ይጠበቅ ነበር</code></td><td>እያንዳንዱን ትእዛዝ በየራሱ መስመር ይጻፉ</td></tr><tr><td><code>ትክክል ያልሆነ ቁጥር …</code></td><td>ወደ <code>ቁጥር</code> የገባው ጽሑፍ ቁጥር አይደለም</td></tr><tr><td><code>ቦታ … የለም</code></td><td>ዝርዝሩ ያን ያህል ረጅም አይደለም፤ መቁጠር ከ 0 እንደሚጀምር ያስታውሱ</td></tr></tbody></table></div><h3>ስህተት ሲፈጠር መቀጠል</h3><p>ተጠቃሚው በቁጥር ፋንታ ሌላ ነገር ቢጽፍ ፕሮግራሙ ይቆማል። በ <code>ሞክር</code> እና <code>ያዝ</code> ይህን መከላከል ይቻላል፦</p><div class="example"><pre class="code"><code>ተግባር ቁጥር_ጠይቅ(ጥያቄ) {
+    እስካለ እውነት {
+        ሞክር {
+            መልስ ቁጥር(ጠይቅ(ጥያቄ))
+        } ያዝ ችግር {
+            አሳይ(&#34;እባክዎ ቁጥር ብቻ ይጻፉ&#34;)
+        }
+    }
+}
+
+ይሁን ብዛት = ቁጥር_ጠይቅ(&#34;ስንት ይፈልጋሉ? &#34;)
+አሳይ(&#34;እሺ፣&#34;፣ ብዛት)</code></pre><button type="button" class="try">ሞክሩት</button></div><figure class="result"><figcaption>ውጤት</figcaption><pre>ስንት ይፈልጋሉ? አምስት
+እባክዎ ቁጥር ብቻ ይጻፉ
+ስንት ይፈልጋሉ? 5
+እሺ፣ 5</pre></figure></section>
+<section class="lesson" id="lesson-11" data-title="ምስጢር መጠበቅ" hidden><h2>ምስጢር መጠበቅ</h2><p>ይህ ትምህርት የሚሠራው <a href="https://github.com/finottech/fidel/releases" target="_blank" rel="noopener">በሚወርደው ፊደል</a> ብቻ ነው።</p><p>ፊደል ጠንካራ ምስጠራ አብሮት ይመጣል። <code>ቆልፍ</code> ጽሑፍን በይለፍ ቃል ይቆልፋል፤ ያለ ይለፍ ቃሉ ማንበብ አይቻልም፦</p><div class="example"><pre class="code"><code>ይሁን የይለፍ_ቃል = ምስጢር_ጠይቅ(&#34;አዲስ የይለፍ ቃል: &#34;)
+ይሁን የተቆለፈ = ቆልፍ(&#34;ቁልፉ ከምንጣፉ ሥር ነው&#34;፣ የይለፍ_ቃል)
+አሳይ(&#34;የይለፍ ቃሉ:&#34;፣ የይለፍ_ቃል)
+
+ሞክር {
+    አሳይ(ክፈት(የተቆለፈ፣ ምስጢር_ጠይቅ(&#34;ለመክፈት የይለፍ ቃል: &#34;)))
+} ያዝ ችግር {
+    አሳይ(&#34;አልተከፈተም!&#34;)
+}</code></pre></div><figure class="result"><figcaption>ውጤት</figcaption><pre>አዲስ የይለፍ ቃል: 
+የይለፍ ቃሉ: &#60;ምስጢር ••••••&#62;
+ለመክፈት የይለፍ ቃል: 
+ቁልፉ ከምንጣፉ ሥር ነው</pre></figure><ul><li><code>ምስጢር_ጠይቅ</code> የሚጽፉትን በመስኮቱ ላይ አያሳይም።</li><li>የይለፍ ቃሉን በ <code>አሳይ</code> ለማሳየት ብንሞክር እንኳ ነጥቦች ብቻ ይታያሉ።</li><li>ጠንካራ የይለፍ ቃል ረጅም ነው፤ አራት ወይም አምስት የማይዛመዱ ቃላት ጥሩ ናቸው። <strong>ከረሱት ግን ማንም ሊከፍተው አይችልም።</strong></li></ul><blockquote><p><strong>ማሳሰቢያ፦</strong> ፊደልን ገና ገለልተኛ ባለሙያ አልመረመረውም። ለመማርና ለመሞከር ይጠቀሙበት፤ ለገንዘብ ወይም ለከባድ ምስጢር ግን ገና አይጠቀሙበት።</p></blockquote></section>
+<section class="lesson" id="lesson-12" data-title="ፕሮጀክት፦ የወጪ ማስታወሻ" hidden><h2>ፕሮጀክት፦ የወጪ ማስታወሻ</h2><p>እስካሁን የተማርነውን ሁሉ አንድ ላይ እናድርገው። ይህ ፕሮግራም ወጪዎችን ይመዘግባል፣ ይደምራል፣ በፋይልም ያስቀምጣል፤ ስለዚህ ነገም ያስታውሳቸዋል።</p><div class="example"><pre class="code"><code># የወጪ ማስታወሻ
+ይሁን ፋይል = &#34;wechi.json&#34;
+
+# ቀድሞ የተቀመጠ ካለ እናንብብ፤ ከሌለ ከባዶ ዝርዝር እንጀምር
+ይሁን የተቀመጠ = &#34;[]&#34;
+ሞክር {
+    የተቀመጠ = ፋይል_አንብብ(ፋይል)
+} ያዝ ችግር {
+    አሳይ(&#34;አዲስ ማስታወሻ ተጀምሯል&#34;)
+}
+ይሁን ወጪዎች = ከጄሰን(የተቀመጠ)
+
+ተግባር ብር_ጠይቅ() {
+    እስካለ እውነት {
+        ሞክር {
+            መልስ ቁጥር(ጠይቅ(&#34;ስንት ብር? &#34;))
+        } ያዝ ችግር {
+            አሳይ(&#34;እባክዎ ቁጥር ብቻ ይጻፉ&#34;)
+        }
+    }
+}
+
+ተግባር መዝግብ() {
+    ይሁን ምን = ጠይቅ(&#34;ለምን? &#34;)
+    ይሁን ብር = ብር_ጠይቅ()
+    ጨምር(ወጪዎች፣ {&#34;ምን&#34;: ምን፣ &#34;ብር&#34;: ብር፣ &#34;ቀን&#34;: አጣምር(የኢትዮጵያ_ቀን()፣ &#34;/&#34;)})
+    ፋይል_ጻፍ(ፋይል፣ ወደ_ጄሰን(ወጪዎች))
+    አሳይ(&#34;ተመዝግቧል&#34;)
+}
+
+ተግባር ዘርዝር() {
+    ይሁን ድምር = 0
+    ለእያንዳንዱ ወጪ ውስጥ ወጪዎች {
+        አሳይ(ወጪ[&#34;ቀን&#34;]፣ ወጪ[&#34;ምን&#34;]፣ ወጪ[&#34;ብር&#34;]፣ &#34;ብር&#34;)
+        ድምር += ወጪ[&#34;ብር&#34;]
+    }
+    አሳይ(&#34;ጠቅላላ:&#34;፣ ድምር፣ &#34;ብር&#34;)
+}
+
+እስካለ እውነት {
+    ይሁን ምርጫ = ጠይቅ(&#34;1 መዝግብ  2 ዘርዝር  3 ውጣ: &#34;)
+    ከሆነ ምርጫ == &#34;1&#34; {
+        መዝግብ()
+    } ካልሆነ ከሆነ ምርጫ == &#34;2&#34; {
+        ዘርዝር()
+    } ካልሆነ ከሆነ ምርጫ == &#34;3&#34; ወይም ምርጫ == ባዶ {
+        አቁም
+    } ካልሆነ {
+        አሳይ(&#34;1፣ 2 ወይም 3 ይምረጡ&#34;)
+    }
+}</code></pre><button type="button" class="try">ሞክሩት</button></div><p>ፋይሉ የሚቀመጠው በዚህ አሳሽ ውስጥ ብቻ ነው፤ የአሳሹን ታሪክ (browsing data) ካጸዱ ይጠፋል።</p><figure class="result"><figcaption>ውጤት</figcaption><pre>አዲስ ማስታወሻ ተጀምሯል
+1 መዝግብ  2 ዘርዝር  3 ውጣ: 1
+ለምን? ታክሲ
+ስንት ብር? 150
+ተመዝግቧል
+1 መዝግብ  2 ዘርዝር  3 ውጣ: 1
+ለምን? ምሳ
+ስንት ብር? ብዙ
+እባክዎ ቁጥር ብቻ ይጻፉ
+ስንት ብር? 220
+ተመዝግቧል
+1 መዝግብ  2 ዘርዝር  3 ውጣ: 2
+2019/4/14 ታክሲ 150 ብር
+2019/4/14 ምሳ 220 ብር
+ጠቅላላ: 370 ብር
+1 መዝግብ  2 ዘርዝር  3 ውጣ: 3</pre></figure><p>አዲስ የሆኑት ጥቂት ነገሮች፦</p><ul><li><code>ፋይል_አንብብ</code> እና <code>ፋይል_ጻፍ</code> ከፋይል ያነባሉ፣ ወደ ፋይል ይጽፋሉ።</li><li><code>ወደ_ጄሰን</code> ዝርዝሩን በፋይል ሊቀመጥ ወደሚችል ጽሑፍ (JSON) ይቀይራል፤ <code>ከጄሰን</code> ደግሞ መልሶ ዝርዝር ያደርገዋል።</li><li><code>የኢትዮጵያ_ቀን()</code> የዛሬውን ዓመት፣ ወርና ቀን በኢትዮጵያ አቆጣጠር ይሰጣል።</li></ul><blockquote><p><strong>ያሻሽሉት፦</strong></p><ol><li>የመጨረሻውን ወጪ የሚሰርዝ ምርጫ ይጨምሩ። (<code>አስወግድ</code> እና <code>ርዝመት</code> ይረዱዎታል)</li><li>ጠቅላላው ከ 1000 ብር ሲያልፍ ማስጠንቀቂያ ያሳዩ።</li><li>ፋይሉን በ <code>ቆልፍ</code> በይለፍ ቃል ይቆልፉት።</li></ol></blockquote></section>
+<section class="lesson" id="lesson-13" data-title="የቃላት ማጠቃለያ" hidden><h2>የቃላት ማጠቃለያ</h2><div class="table"><table><thead><tr><th>ቃል</th><th>ሥራው</th><th>ምሳሌ</th></tr></thead><tbody><tr><td><code>አሳይ</code></td><td>በመስኮቱ ላይ ያሳያል</td><td><code>አሳይ(&#34;ሰላም&#34;)</code></td></tr><tr><td><code>ይሁን</code></td><td>ስም ይሰጣል</td><td><code>ይሁን ሀ = 5</code></td></tr><tr><td><code>ጠይቅ</code></td><td>ተጠቃሚውን ይጠይቃል</td><td><code>ጠይቅ(&#34;ስም? &#34;)</code></td></tr><tr><td><code>ቁጥር</code> <code>ጽሑፍ</code></td><td>ወደ ቁጥር ወይም ወደ ጽሑፍ ይቀይራል</td><td><code>ቁጥር(&#34;5&#34;)</code></td></tr><tr><td><code>ከሆነ</code> <code>ካልሆነ</code></td><td>ይወስናል</td><td><code>ከሆነ ሀ &#62; 3 { … }</code></td></tr><tr><td><code>ለእያንዳንዱ</code> … <code>ውስጥ</code></td><td>በእያንዳንዱ ላይ ይደግማል</td><td><code>ለእያንዳንዱ ቁ ውስጥ ክልል(1፣ 6) { … }</code></td></tr><tr><td><code>እስካለ</code></td><td>ሁኔታው እውነት እስከሆነ ይደግማል</td><td><code>እስካለ ሀ &#60; 10 { … }</code></td></tr><tr><td><code>አቁም</code> <code>ቀጥል</code></td><td>መደጋገሙን ያቆማል፣ ወደ ቀጣዩ ዙር ያልፋል</td><td></td></tr><tr><td><code>ተግባር</code> <code>መልስ</code></td><td>አዲስ ተግባር ይፈጥራል፣ ውጤት ይመልሳል</td><td><code>ተግባር እጥፍ(ሀ) { መልስ ሀ * 2 }</code></td></tr><tr><td><code>ሞክር</code> <code>ያዝ</code></td><td>ስህተት ሲፈጠር ፕሮግራሙ እንዳይቆም ያደርጋል</td><td></td></tr><tr><td><code>ጨምር</code> <code>አስወግድ</code></td><td>በዝርዝር ላይ ይጨምራል፣ ከዝርዝር ያወጣል</td><td><code>ጨምር(ዝ፣ 5)</code></td></tr><tr><td><code>ርዝመት</code> <code>ደርድር</code></td><td>ብዛቱን ይሰጣል፣ በቅደም ተከተል ያስቀምጣል</td><td><code>ርዝመት(ዝ)</code></td></tr></tbody></table></div><p><strong>ቀጥሎስ?</strong></p><ul><li>ሁሉም የፊደል ቃላት <a href="https://github.com/finottech/fidel/blob/main/README.md#every-word" target="_blank" rel="noopener">እዚህ</a> አሉ (ገጹ በእንግሊዝኛ ነው)።</li><li>ተጨማሪ ምሳሌዎችን <a href="https://github.com/finottech/fidel/blob/main/examples" target="_blank" rel="noopener">በ <code>examples</code> ማህደር</a> ውስጥ ያገኛሉ፤ ድረ ገጽ የሚሠራ ምሳሌም አለ።</li><li><strong>ተጨማሪ → ወደ እንግሊዝኛ</strong> የአማርኛ ፕሮግራምዎን በእንግሊዝኛ ያሳያል። የእንግሊዝኛ ኮድ ለመማር ጥሩ መንገድ ነው።</li><li>ስህተት ካገኙ ወይም ያልገባዎት ነገር ካለ <a href="https://github.com/finottech/fidel/issues" target="_blank" rel="noopener">እዚህ ይንገሩን</a>።</li></ul><p>መልካም ፕሮግራሚንግ!</p></section>
+    <div class="turn"><button type="button" id="previous" data-am="← ያለፈው" data-en="← Previous"></button><button type="button" id="next" data-am="ቀጣይ →" data-en="Next →"></button></div>
+  </article>
+  <div class="work">
+    <section id="code" aria-label="ኮድ">
+      <div class="bar">
+        <button type="button" id="run" data-am="አስኪድ" data-en="Run" title="Ctrl+Enter"></button>
+        <details id="more"><summary data-am="ተጨማሪ" data-en="More"></summary><div class="menu">
+          <button type="button" id="share" data-am="ማጋሪያ ሊንክ ቅዳ" data-en="Copy a link to this code"></button>
+          <button type="button" id="translate"></button>
+          <button type="button" id="tidy" data-am="ኮዱን አስተካክል" data-en="Tidy the layout"></button>
+          <button type="button" id="save" data-am="እንደ ፋይል አውርድ" data-en="Download as a file"></button>
+          <button type="button" id="forget" data-am="ፕሮግራሞች ያስቀመጧቸውን ፋይሎች ሰርዝ" data-en="Delete files saved by programs"></button>
+          <button type="button" id="fresh" data-am="አዲስ ፕሮግራም" data-en="New program"></button>
+        </div></details>
+      </div>
+      <div class="editor"><div class="sheet"><pre id="paint" aria-hidden="true"></pre><textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" data-am-label="ኮድ መጻፊያ" data-en-label="Code editor"></textarea></div></div>
+      <div id="words" class="words" role="toolbar" data-am-label="የፊደል ቃላት" data-en-label="Fidel words"></div>
+    </section>
+    <section id="result" aria-label="ውጤት">
+      <h2 data-am="ውጤት" data-en="Result"></h2>
+      <div id="screen"><pre id="output" role="log" aria-live="polite"></pre>
+        <form id="answer" hidden><input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" data-am-label="መልስዎ" data-en-label="Your answer"><button data-am="ላክ" data-en="Send"></button></form>
+        <p id="state" role="status"></p></div>
+    </section>
+  </div>
+</main>
+<div id="toast" role="status" hidden><span></span><button type="button" data-am="መልስ" data-en="Undo"></button></div>
+<noscript>ይህ ገጽ JavaScript ይፈልጋል። This page needs JavaScript.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
